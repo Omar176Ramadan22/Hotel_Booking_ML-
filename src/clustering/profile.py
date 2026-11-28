@@ -23,3 +23,23 @@ def cluster_profiles(data, labels):
     # put everything in one table, one row per cluster
     profile = pd.concat([size.rename("size"), share.rename("share_%"), averages, most_common], axis=1)
     return profile
+
+
+def name_clusters(profile):
+    # simple rules based on what we saw in the profile table
+    names = []
+    for cluster, row in profile.iterrows():
+        if row["HasKids"] >= 0.5:
+            name = "Families with kids"
+        elif row["MarketSegment"] == "Corporate" or row["IsRepeatedGuest"] >= 0.2:
+            name = "Business / repeat guests (short, last-minute)"
+        elif row["LeadTime"] >= 60:
+            name = "Couples booking early online"
+        else:
+            name = "Other bookings"
+        names.append(name)
+
+    # add the names as the first column
+    profile = profile.copy()
+    profile.insert(0, "name", names)
+    return profile
