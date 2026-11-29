@@ -40,6 +40,11 @@ def main() -> None:
         from src.data.audit import generate_report
         print(generate_report())
         return
+    
+    if args.command == "cluster":
+        from src.clustering.run import run_cluster
+        run_cluster()
+        return
 
     print(
         f"Command '{args.command}' is scaffolded but not implemented yet. "

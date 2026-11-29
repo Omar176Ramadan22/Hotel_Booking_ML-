@@ -3,6 +3,7 @@
 
 import pandas as pd
 import matplotlib.pyplot as plt
+import joblib
 from sklearn.decomposition import PCA
 from src.clustering.features import load_cluster_data
 from src.clustering.preprocess import build_cluster_preprocessor
@@ -78,3 +79,20 @@ def final_model(data, X, comparison, out_dir="outputs"):
     plt.close()
 
     return model, labels, profile
+
+
+def run_cluster(out_dir="outputs"):
+    # 1) try all algorithms + comparison table
+    data, X, comparison = run_all(out_dir)
+
+    # 2) the winner: profiles, names, PCA plot
+    model, labels, profile = final_model(data, X, comparison, out_dir)
+
+    # 3) save the fitted preprocessor + model + names so the app can use them later
+    preprocessor = build_cluster_preprocessor().fit(data)
+    joblib.dump({"preprocessor": preprocessor, "model": model, "names": profile["name"].to_dict()},
+                "artifacts/clustering_model.joblib")
+
+    # print a short summary
+    print(comparison[["algorithm", "stage", "params", "k", "silhouette", "davies_bouldin"]].round(3))
+    print(profile[["name", "size", "share_%"]])
