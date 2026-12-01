@@ -1,0 +1,37 @@
+column,when_known,regression,classification,clustering,reason
+IsCanceled,after stay/cancel,EXCLUDE,TARGET,EXCLUDE,The outcome itself.
+ReservationStatus,final status,EXCLUDE,EXCLUDE,EXCLUDE,Canceled/Check-Out/No-Show restates the outcome (direct leakage).
+ReservationStatusDate,final status,EXCLUDE,EXCLUDE,EXCLUDE,With the arrival date it reveals if/when it was canceled.
+AssignedRoomType,at check-in,EXCLUDE,EXCLUDE,EXCLUDE,Assigned only at check-in; canceled bookings often never get one (indirect leakage).
+BookingChanges,grows until check-in/cancel,EXCLUDE,EXCLUDE,EXCLUDE,Final value already reflects the outcome.
+DaysInWaitingList,at confirmation,CAUTION,CAUTION,CAUTION,Final only after confirmation.
+ADR,"quoted at booking, can change",TARGET,CAUTION,CAUTION,Rate can be amended later.
+RequiredCarParkingSpaces,"requested, can change",CAUTION,CAUTION,CAUTION,Often 0 for canceled bookings -> possible indirect leakage; test with/without.
+TotalOfSpecialRequests,"requested, can grow",CAUTION,CAUTION,CAUTION,Guests who cancel rarely add requests -> possible indirect leakage; test with/without.
+Company,at booking,EXCLUDE,EXCLUDE,EXCLUDE,95% missing ID; replaced by the has_company flag.
+ArrivalDateWeekNumber,at booking,EXCLUDE,EXCLUDE,EXCLUDE,Redundant with month (not leakage).
+ArrivalDateDayOfMonth,at booking,EXCLUDE,EXCLUDE,EXCLUDE,Day of month is mostly noise (not leakage).
+LeadTime,at booking,USE,USE,USE,Part of the reservation request / guest history.
+ArrivalDateYear,at booking,USE,USE,USE,Part of the reservation request / guest history.
+ArrivalDateMonth,at booking,USE,USE,USE,Part of the reservation request / guest history.
+StaysInWeekendNights,at booking,USE,USE,USE,Part of the reservation request / guest history.
+StaysInWeekNights,at booking,USE,USE,USE,Part of the reservation request / guest history.
+Adults,at booking,USE,USE,USE,Part of the reservation request / guest history.
+Children,at booking,USE,USE,USE,Part of the reservation request / guest history.
+Babies,at booking,USE,USE,USE,Part of the reservation request / guest history.
+Meal,at booking,USE,USE,USE,Part of the reservation request / guest history.
+Country,at booking,USE,USE,USE,Part of the reservation request / guest history.
+MarketSegment,at booking,USE,USE,USE,Part of the reservation request / guest history.
+DistributionChannel,at booking,USE,USE,USE,Part of the reservation request / guest history.
+IsRepeatedGuest,at booking,USE,USE,USE,Part of the reservation request / guest history.
+PreviousCancellations,at booking,USE,USE,USE,Part of the reservation request / guest history.
+PreviousBookingsNotCanceled,at booking,USE,USE,USE,Part of the reservation request / guest history.
+ReservedRoomType,at booking,USE,USE,USE,Part of the reservation request / guest history.
+Agent,at booking,USE,USE,USE,Part of the reservation request / guest history.
+CustomerType,at booking,USE,USE,USE,Part of the reservation request / guest history.
+DepositType,at booking,USE,USE,USE,Part of the reservation request / guest history.
+total_nights,at booking,USE,USE,USE,Part of the reservation request / guest history.
+total_guests,at booking,USE,USE,USE,Part of the reservation request / guest history.
+has_children,at booking,USE,USE,USE,Part of the reservation request / guest history.
+has_company,at booking,USE,USE,USE,Flag built from Company at booking.
+has_agent,at booking,USE,USE,USE,Part of the reservation request / guest history.

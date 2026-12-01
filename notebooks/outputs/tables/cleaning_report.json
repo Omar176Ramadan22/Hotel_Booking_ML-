@@ -1,0 +1,13 @@
+{
+  "rows_in": 79330,
+  "missing_markers_converted": 83772,
+  "duplicates_removed": 25902,
+  "rows_removed_by_rule": {
+    "adr_out_of_range": 1,
+    "zero_guests": 154,
+    "zero_nights": 231
+  },
+  "rows_out": 53042,
+  "cancel_rate_raw": 0.4173,
+  "cancel_rate_clean": 0.302
+}

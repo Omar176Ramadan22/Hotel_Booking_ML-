@@ -1,0 +1,14 @@
+,n_categories,top_category
+ReservationStatusDate,864,2015-10-21
+Agent,224,9
+Company,208,NULL
+Country,166,PRT
+ArrivalDateMonth,12,August
+AssignedRoomType,9,A
+ReservedRoomType,8,A
+MarketSegment,8,Online TA
+DistributionChannel,5,TA/TO
+Meal,4,BB
+CustomerType,4,Transient
+DepositType,3,No Deposit
+ReservationStatus,3,Check-Out

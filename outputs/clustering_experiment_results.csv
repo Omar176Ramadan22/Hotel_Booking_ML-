@@ -1,0 +1,9 @@
+experiment,columns,features after encoding,silhouette (higher is better),davies_bouldin (lower is better),smallest_cluster_size,cluster sizes
+baseline,18,58,0.105,2.122,1548,"[np.int64(29565), np.int64(17198), np.int64(4731), np.int64(1548)]"
+with_waitlist_flag,19,59,0.118,1.928,710,"[np.int64(31023), np.int64(19760), np.int64(1549), np.int64(710)]"
+with_waiting_days,19,59,0.098,2.203,1546,"[np.int64(25751), np.int64(21017), np.int64(4728), np.int64(1546)]"
+with_deposit_and_parking,20,62,0.091,2.25,1546,"[np.int64(25643), np.int64(21145), np.int64(4708), np.int64(1546)]"
+without_special_requests,17,57,0.12,2.026,1549,"[np.int64(30587), np.int64(16207), np.int64(4699), np.int64(1549)]"
+previous_as_flags,18,58,0.112,2.073,1484,"[np.int64(29594), np.int64(17232), np.int64(4732), np.int64(1484)]"
+baseline_pca10,18,10,0.157,1.644,1546,"[np.int64(29551), np.int64(17224), np.int64(4721), np.int64(1546)]"
+flags_pca10,18,10,0.163,1.614,1482,"[np.int64(29590), np.int64(17246), np.int64(4724), np.int64(1482)]"
