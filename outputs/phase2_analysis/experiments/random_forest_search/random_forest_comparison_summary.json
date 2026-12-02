@@ -1,0 +1,26 @@
+{
+    "original_tuned": {
+        "fold_mean_metrics": {
+            "train_mae": -4.434057218039283,
+            "train_rmse": -8.405587613553408,
+            "train_r2": 0.9549559955527288,
+            "test_mae": -8.73993118579548,
+            "test_rmse": -15.501968571587502,
+            "test_r2": 0.8467705847508737
+        },
+        "fold_std_validation_rmse": 0.4304075727002072,
+        "total_comparison_time_seconds": 63.23222360003274
+    },
+    "new_search_candidate": {
+        "fold_mean_metrics": {
+            "train_mae": -4.5575903468372605,
+            "train_rmse": -8.520159534582506,
+            "train_r2": 0.9537192551766787,
+            "test_mae": -8.651854095561397,
+            "test_rmse": -15.224622758382628,
+            "test_r2": 0.8522060789398754
+        },
+        "fold_std_validation_rmse": 0.41428822880536753,
+        "total_comparison_time_seconds": 80.7763324000407
+    }
+}

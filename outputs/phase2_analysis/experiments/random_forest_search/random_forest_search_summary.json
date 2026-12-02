@@ -1,0 +1,45 @@
+{
+    "model": "random_forest",
+    "search_method": "RandomizedSearchCV",
+    "candidates": 15,
+    "search_cv_folds": 3,
+    "comparison_cv_folds": 5,
+    "optimization_metric": "RMSE",
+    "search_time_seconds": 467.10986389999744,
+    "original_params": {
+        "model__max_depth": 30,
+        "model__max_features": 1.0,
+        "model__min_samples_leaf": 2,
+        "model__n_estimators": 107,
+        "model__random_state": 42
+    },
+    "selected_search_params": {
+        "model__max_depth": 30,
+        "model__max_features": 0.7,
+        "model__min_samples_leaf": 2,
+        "model__n_estimators": 189
+    },
+    "best_search_cv_rmse": 15.585750159067345,
+    "search_space": {
+        "model__max_depth": [
+            20,
+            30,
+            40
+        ],
+        "model__min_samples_leaf": [
+            2,
+            3,
+            4,
+            5
+        ],
+        "model__max_features": [
+            "sqrt",
+            0.7,
+            1.0
+        ],
+        "model__n_estimators": [
+            100,
+            200
+        ]
+    }
+}
