@@ -1,0 +1,36 @@
+{
+    "model": "xgboost",
+    "changed_parameter": "model__max_depth",
+    "original_value": 8,
+    "experiment_value": 6,
+    "parameters": {
+        "model__colsample_bytree": 0.6873761748867334,
+        "model__learning_rate": 0.06178509299200951,
+        "model__max_depth": 6,
+        "model__n_estimators": 430,
+        "model__subsample": 0.7973035063015821
+    },
+    "number_of_folds": 5,
+    "fold_mean_metrics": {
+        "train_MAE": 8.167278274378965,
+        "train_RMSE": 12.36266132634492,
+        "train_R2": 0.902560167708522,
+        "validation_MAE": 9.468169434624153,
+        "validation_RMSE": 15.121102938799215,
+        "validation_R2": 0.8541637405589828
+    },
+    "fold_std_metrics": {
+        "train_MAE": 0.03729965521182631,
+        "train_RMSE": 0.07152068395488761,
+        "train_R2": 0.0011986534186725147,
+        "validation_MAE": 0.10989499994919716,
+        "validation_RMSE": 0.33568966778746545,
+        "validation_R2": 0.005224092796617703
+    },
+    "pooled_validation_metrics": {
+        "MAE": 9.468167655920315,
+        "MSE": 228.73763355368973,
+        "RMSE": 15.124074634624419,
+        "R2": 0.8541770353848258
+    }
+}
