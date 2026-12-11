@@ -24,6 +24,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     predict = subparsers.add_parser("predict", help="Run inference.")
     predict.add_argument("--task", choices=["regression", "classification"], required=True)
+    predict.add_argument("--booking", help="Path to a raw booking JSON file.")
+    predict.add_argument("--model-dir", help="Directory containing the classification pipeline and metadata.")
 
     return parser
 
@@ -39,6 +41,18 @@ def main() -> None:
     if args.command == "analyze":
         from src.data.audit import generate_report
         print(generate_report())
+        return
+
+    if args.command == "predict" and args.task == "classification":
+        if not args.booking:
+            parser.error("classification prediction requires --booking")
+        from src.inference.classification import predict_booking_file
+
+        try:
+            result = predict_booking_file(args.booking, args.model_dir)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(result)
         return
 
     print(
