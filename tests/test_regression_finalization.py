@@ -45,27 +45,80 @@ def test_selected_model_is_read_from_recorded_comparison(tmp_path, monkeypatch):
         selected_result(path)
 
 
+
 @pytest.mark.parametrize("name", ["ridge", "xgboost", "random_forest"])
-def test_prediction_uses_saved_pipeline_without_fit_or_search(name, tmp_path, monkeypatch):
+def test_prediction_uses_saved_pipeline_without_fit_or_search(
+    name, tmp_path, monkeypatch
+):
     data = make_bookings()
-    parameters = {} if name == "ridge" else {"model__n_estimators": 3, "model__max_depth": 2}
-    pipeline = get_pipeline(name, parameters).fit(data.drop(columns="ADR"), data.ADR)
-    path = tmp_path / f"regression_{name}_tuned.joblib"
-    joblib.dump(pipeline, path)
-    write_training_limits(path, data, feature_columns("regression")[0])
+    parameters = (
+        {} if name == "ridge"
+        else {"model__n_estimators": 3, "model__max_depth": 2}
+    )
+    pipeline = get_pipeline(name, parameters).fit(
+        data.drop(columns="ADR"), data.ADR
+    )
+
+    # Save the versioned artifact used by default prediction.
+    versioned_dir = tmp_path / "recreated_original"
+    versioned_dir.mkdir()
+    versioned_path = versioned_dir / f"regression_{name}_tuned.joblib"
+    joblib.dump(pipeline, versioned_path)
+    write_training_limits(
+        versioned_path, data, feature_columns("regression")[0]
+    )
+
+    # Also save the legacy artifact used by explicit model_name calls.
+    legacy_path = tmp_path / f"regression_{name}_tuned.joblib"
+    joblib.dump(pipeline, legacy_path)
+    write_training_limits(
+        legacy_path, data, feature_columns("regression")[0]
+    )
+
     monkeypatch.setattr(predict, "ARTIFACT_DIR", tmp_path)
-    monkeypatch.setattr(predict, "default_model", lambda: name)
-    monkeypatch.setattr(Pipeline, "fit", lambda *a, **k: pytest.fail("Prediction fitted a pipeline"))
-    monkeypatch.setattr(type(pipeline.named_steps["model"]), "fit", lambda *a, **k: pytest.fail("Prediction fitted an estimator"))
-    monkeypatch.setattr(train, "run_refit", lambda *a, **k: pytest.fail("Prediction triggered refit"))
-    monkeypatch.setattr(train, "run_tune", lambda *a, **k: pytest.fail("Prediction triggered search"))
-    assert np.isfinite(predict.predict_bookings(predict.EXAMPLE_BOOKING)).all()
-    assert np.isfinite(predict.predict_bookings(predict.EXAMPLE_BOOKING, name)).all()
-    with pytest.raises(ValueError, match="training range"):
-        predict.predict_bookings({**predict.EXAMPLE_BOOKING, "Adults": 10}, name)
-    monkeypatch.setattr(predict, "ARTIFACT_DIR", tmp_path / "missing")
-    with pytest.raises(FileNotFoundError, match=f"refit --task regression --model {name}"):
+    monkeypatch.setattr(
+        predict, "default_model_id", lambda: f"{name}_tuned"
+    )
+
+    monkeypatch.setattr(
+        Pipeline, "fit",
+        lambda *a, **k: pytest.fail("Prediction fitted a pipeline"),
+    )
+    monkeypatch.setattr(
+        type(pipeline.named_steps["model"]), "fit",
+        lambda *a, **k: pytest.fail("Prediction fitted an estimator"),
+    )
+    monkeypatch.setattr(
+        train, "run_refit",
+        lambda *a, **k: pytest.fail("Prediction triggered refit"),
+    )
+    monkeypatch.setattr(
+        train, "run_tune",
+        lambda *a, **k: pytest.fail("Prediction triggered search"),
+    )
+
+    # Default prediction uses the versioned artifact.
+    assert np.isfinite(
+        predict.predict_bookings(predict.EXAMPLE_BOOKING)
+    ).all()
+
+    # Explicit model_name still supports the legacy artifact path.
+    assert np.isfinite(
         predict.predict_bookings(predict.EXAMPLE_BOOKING, name)
+    ).all()
+
+    with pytest.raises(ValueError, match="training range"):
+        predict.predict_bookings(
+            {**predict.EXAMPLE_BOOKING, "Adults": 10}, name
+        )
+
+    monkeypatch.setattr(predict, "ARTIFACT_DIR", tmp_path / "missing")
+    with pytest.raises(
+        FileNotFoundError,
+        match=f"refit --task regression --model {name}",
+    ):
+        predict.predict_bookings(predict.EXAMPLE_BOOKING, name)
+
 
 
 def test_inference_and_pca_source_have_no_training_or_holdout_access():

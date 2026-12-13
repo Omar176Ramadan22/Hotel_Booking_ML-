@@ -34,16 +34,23 @@ from test_preprocessing import make_bookings
 ROOT = Path(__file__).resolve().parents[1]
 
 
+
 @pytest.fixture
 def saved_model(tmp_path, monkeypatch):
     data = make_bookings()
-    artifact = tmp_path / "regression_ridge_tuned.joblib"
     pipeline = get_pipeline("ridge").fit(data.drop(columns="ADR"), data.ADR)
+
+    artifact_dir = tmp_path / "recreated_original"
+    artifact_dir.mkdir()
+    artifact = artifact_dir / "regression_ridge_tuned.joblib"
+
     joblib.dump(pipeline, artifact)
     write_training_limits(artifact, data, feature_columns("regression")[0])
+
     monkeypatch.setattr(predict, "ARTIFACT_DIR", tmp_path)
-    monkeypatch.setattr(predict, "default_model", lambda: "ridge")
+    monkeypatch.setattr(predict, "default_model_id", lambda: "ridge_tuned")
     return artifact
+
 
 
 def test_only_evaluation_consumer_reads_y_test():

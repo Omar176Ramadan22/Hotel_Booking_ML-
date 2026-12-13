@@ -27,6 +27,10 @@ def build_parser():
         "--task", choices=["regression", "classification"], required=True
     )
     predict.add_argument("--model")
+    predict.add_argument(
+        "--model-id",
+        help="Exact model version, e.g. xgboost_phase2_candidate.",
+    )
     predict.add_argument("--stage", choices=["baseline", "tuned"], default="tuned")
     predict.add_argument(
         "--input", help="JSON file; omit to enter booking details interactively."
@@ -59,7 +63,16 @@ def main():
 
             if args.model == "all":
                 parser.error("Select one model for prediction.")
-            run_predict(args.model, args.input, args.stage)
+
+            if args.model_id is not None and args.model is not None:
+                parser.error("Use either --model-id or --model, not both.")
+
+            run_predict(
+                model_name=args.model,
+                input_path=args.input,
+                stage=args.stage,
+                model_id=args.model_id,
+            )
         elif args.command == "diagnose":
             from src.regression.diagnostics import run_diagnostics, run_training_diagnostics
 

@@ -191,27 +191,100 @@ def test_existing_csv_field_text_is_preserved_when_adding_a_model(tmp_path):
     assert "xgboost,tuned,14.400593016645137" in text
 
 
-@pytest.mark.parametrize("forest_rmse,selected", [(9.0, "random_forest"), (10.0, "xgboost")])
-def test_comparison_selects_without_using_heldout_metrics(tmp_path, forest_rmse, selected):
+
+def test_comparison_selects_all_versions_without_using_heldout_metrics(
+    tmp_path,
+):
+    import json
+
     from src.evaluation.comparison import run_compare
 
     tables = tmp_path / "tables"
     tables.mkdir()
+
     cv = pd.DataFrame([
-        ["ridge", "tuned", 10., 8., .5, 5.],
-        ["xgboost", "tuned", 10., 8., .5, 4.],
-        ["random_forest", "tuned", forest_rmse, 9., .5, 1.],
-        ["ridge", "baseline", 1., 1., .9, 1.],
-    ], columns=["model", "stage", "cv_rmse_mean", "cv_mae_mean", "cv_r2_mean", "fit_time_s"])
+        ["ridge", "baseline", 20., 14., .7, 1.],
+        ["ridge", "tuned", 19., 13., .75, 1.],
+        ["xgboost", "baseline", 15., 9., .84, 1.],
+        ["xgboost", "tuned", 14.4, 8.6, .86, 1.],
+        ["random_forest", "baseline", 15.5, 8.7, .84, 1.],
+        ["random_forest", "tuned", 15.4, 8.7, .85, 1.],
+    ], columns=[
+        "model", "stage", "cv_rmse_mean", "cv_mae_mean",
+        "cv_r2_mean", "fit_time_s",
+    ])
+
     recorded = pd.DataFrame([
-        ["ridge", "tuned", 100.], ["xgboost", "tuned", 200.], ["random_forest", "tuned", 1.],
+        ["ridge", "baseline", 1.],
+        ["ridge", "tuned", 2.],
+        ["xgboost", "baseline", 3.],
+        ["xgboost", "tuned", 4.],
+        ["random_forest", "baseline", 5.],
+        ["random_forest", "tuned", 6.],
     ], columns=["model", "stage", "test_rmse"])
-    cv_path, recorded_path = tables / "regression_cv_results.csv", tables / "regression_test_results.csv"
+
+    cv_path = tables / "regression_cv_results.csv"
+    recorded_path = tables / "regression_test_results.csv"
     cv.to_csv(cv_path, index=False)
     recorded.to_csv(recorded_path, index=False)
+
+    # The new candidates deliberately have no holdout metrics.
+    for model, rmse, mae, r2 in [
+        ("ridge", 18.9, 12.9, .76),
+        ("xgboost", 13.9, 8.2, .88),
+        ("random_forest", 15.2, 8.6, .85),
+    ]:
+        if model == "ridge":
+            candidate_dir = (
+                tmp_path / "phase2_analysis" / "experiments"
+                / "ridge_search"
+            )
+            candidate_dir.mkdir(parents=True)
+            pd.DataFrame([{
+                "configuration": "new_search_candidate",
+                "cv_rmse_mean": rmse,
+                "cv_mae_mean": mae,
+                "cv_r2_mean": r2,
+            }]).to_csv(
+                candidate_dir / "ridge_comparison_results.csv",
+                index=False,
+            )
+        else:
+            candidate_dir = (
+                tmp_path / "phase2_analysis" / "experiments"
+                / f"{model}_search"
+            )
+            candidate_dir.mkdir(parents=True)
+            summary = {
+                "new_search_candidate": {
+                    "fold_mean_metrics": {
+                        "test_rmse": -rmse,
+                        "test_mae": -mae,
+                        "test_r2": r2,
+                    }
+                }
+            }
+            (
+                candidate_dir / f"{model}_comparison_summary.json"
+            ).write_text(json.dumps(summary))
+
     before = cv_path.read_bytes(), recorded_path.read_bytes()
+
     result = run_compare(tmp_path)
-    assert result.loc[result["SELECTED"], "model"].tolist() == [selected]
-    assert len(result) == 3 and int(result["SELECTED"].sum()) == 1
-    assert (cv_path.read_bytes(), recorded_path.read_bytes()) == before
+
+    assert len(result) == 9
+    assert int(result["SELECTED"].sum()) == 1
+
+    selected = result.loc[result["SELECTED"]].iloc[0]
+    assert selected["model_id"] == "xgboost_phase2_candidate"
+
+    assert result.loc[
+        result["version"] == "phase2_candidate", "test_rmse"
+    ].isna().all()
+
+    assert (
+        cv_path.read_bytes(),
+        recorded_path.read_bytes(),
+    ) == before
+
     assert (tables / "regression_model_comparison.csv").exists()

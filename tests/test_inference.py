@@ -18,19 +18,27 @@ from src.regression import diagnostics
 from test_preprocessing import make_bookings
 
 
+
 @pytest.fixture
 def saved_model(tmp_path, monkeypatch):
     data = make_bookings()
     pipeline = get_pipeline("ridge").fit(data.drop(columns="ADR"), data.ADR)
-    joblib.dump(pipeline, tmp_path / "regression_ridge_tuned.joblib")
+
+    artifact_dir = tmp_path / "recreated_original"
+    artifact_dir.mkdir()
+    artifact = artifact_dir / "regression_ridge_tuned.joblib"
+
+    joblib.dump(pipeline, artifact)
     write_training_limits(
-        tmp_path / "regression_ridge_tuned.joblib",
+        artifact,
         data,
         feature_columns("regression")[0],
     )
+
     monkeypatch.setattr(predict, "ARTIFACT_DIR", tmp_path)
-    monkeypatch.setattr(predict, "default_model", lambda: "ridge")
+    monkeypatch.setattr(predict, "default_model_id", lambda: "ridge_tuned")
     return pipeline
+
 
 
 def test_saved_prediction_does_not_retrain(saved_model, monkeypatch):
