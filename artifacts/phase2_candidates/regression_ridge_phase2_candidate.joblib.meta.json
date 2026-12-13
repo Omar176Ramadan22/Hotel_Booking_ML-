@@ -1,0 +1,31 @@
+{
+    "model": "ridge",
+    "stage": "phase2_candidate",
+    "parameters": {
+        "alpha": 4.997040685255814e-05,
+        "copy_X": true,
+        "fit_intercept": true,
+        "max_iter": null,
+        "positive": false,
+        "random_state": 42,
+        "solver": "auto",
+        "tol": 0.0001,
+        "numeric_degree": 2
+    },
+    "seed": 42,
+    "training_rows": 41867,
+    "versions": {
+        "numpy": "2.5.4",
+        "pandas": "3.0.6",
+        "scikit-learn": "1.9.1",
+        "xgboost": "3.4.1",
+        "python": "3.14.7"
+    },
+    "selected_params": {
+        "model__alpha": 4.997040685255814e-05,
+        "preprocess__encode__num__polynomial__degree": 2,
+        "model__random_state": 42
+    },
+    "fit_scope": "original training partition only",
+    "training_membership_sha256": "72eaeb91ce491d15408c2482099d54bce9865ad1aabc3e5a17747913bb31c327"
+}
