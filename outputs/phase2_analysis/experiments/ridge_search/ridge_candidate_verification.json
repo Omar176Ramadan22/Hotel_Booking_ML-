@@ -1,0 +1,15 @@
+{
+    "artifact_exists": true,
+    "bounds_exists": true,
+    "metadata_exists": true,
+    "training_rows": 41867,
+    "selected_parameters_match": true,
+    "fitted_estimator": true,
+    "artifact_sha256": "d868489bea45f3b4d284eb621820be279274d90a335ed87e918e6180bbae8d31",
+    "original_files_checked": 126,
+    "original_files_changed": [],
+    "search_trials_verified": 15,
+    "comparison_rows_verified": 10,
+    "tests_passed": 166,
+    "tests_deselected": 4
+}
