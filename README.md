@@ -166,25 +166,42 @@ python main.py predict --task regression
 python main.py predict --task classification
 ```
 
-## Classification demo
+## Classification workflow and demo
 
-Run these commands from the repository root in PowerShell. The saved pipeline was verified with Python 3.14.2, scikit-learn 1.9.1, and joblib 1.6.0.
+From the repository root, activate the project environment and run the modular
+workflow against the cleaned H2 data:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt scikit-learn==1.9.1 joblib==1.6.0
-.\.venv\Scripts\python.exe main.py predict --task classification --booking examples/classification_booking.json
+python -m pip install -r src/classification/requirements.txt
+$env:H2_DATA_PATH = (Resolve-Path notebooks/data/H2_clean.csv).Path
+python -m src.classification.run_all
+python -m src.classification.predict examples/classification_booking.json
+python -m src.classification.predict examples/classification_booking.json --model "Random Forest"
 ```
 
-Place the live-demo files `classification_pipeline.joblib` and `classification_metadata.json` in `artifacts/classification_optuna/`. The submission archive excludes the trained pipeline. An alternate artifact directory can be passed with `--model-dir`.
+The demo loads the latest completed local classification run by default.
+The verified full run selected **Tuned Random Forest at 0.59** using the
+validation accuracy criterion and a 65% cancellation recall floor.
+To use a specific run, pass `--artifact-dir "outputs/classification_optuna_<timestamp>/models"`.
+Keep the run's `model_metadata.json` next to its `models/` directory. Generate
+the model files locally with the training command above.
 
-The example returns `prediction: 1` (Canceled), a cancellation score near `0.7375`, and a decision threshold of `0.3801`. The CLI computes `total_guests` from the raw booking fields.
+Run the dimensionality comparison separately with:
 
-To reproduce the model, install the additional notebook dependencies with `.\.venv\Scripts\python.exe -m pip install optuna==5.1.0 xgboost==3.4.1`. Open [the classification notebook](notebooks/classification_optuna_grouped.ipynb) with that environment and run it from the repository or its `notebooks/` folder. It reads `notebooks/data/H2_clean.csv` and writes a new timestamped directory under the kernel's working directory in `outputs/`. Pass its `artifacts/` directory to the prediction command with `--model-dir` to use the rebuilt model. Set `HOTEL_BOOKING_CLEAN_CSV` if your source CSV is in another location.
+```powershell
+python -m src.classification.evaluation.dimensionality_reduction
+```
 
-The notebook defaults to the full experiments. For a shorter notebook check, set `RUN_PCA_LDA = False` and `RUN_TEMPORAL_CHECK = False` in the setup cell. The CLI demo uses the saved model. The full run reuses the Original baseline fits in the dimensionality comparison.
+The experiment compares original features against PCA for baseline Logistic
+Regression, Random Forest, XGBoost, and MLP. It also evaluates LDA for Logistic
+Regression. PCA is fitted inside each grouped training fold. The final
+training-only refit retains 88 principal components from 109 encoded inputs
+and explains 95.37% of standardized variance. See the
+[PCA/LDA comparison](reports/classification_pca_lda_comparison.csv).
 
-See the [classification report](reports/classification.md) and [Optuna trial results](reports/classification_optuna_trials.csv).
+The [earlier notebook](notebooks/classification_optuna_grouped.ipynb) and
+[its report](reports/classification.md) record the separate grouped experiment
+that selected baseline Random Forest at 0.3801.
 
 ## Team contributions
 
