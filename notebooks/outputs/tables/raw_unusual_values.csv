@@ -1,0 +1,8 @@
+,rows,share_%
+ADR < 0,0,0.0
+ADR > 1000,1,0.0
+ADR == 0 (free stays?),1208,1.52
+zero guests,167,0.21
+zero nights,331,0.42
+LeadTime > 365,2704,3.41
+AssignedRoomType != ReservedRoomType,7192,9.07
