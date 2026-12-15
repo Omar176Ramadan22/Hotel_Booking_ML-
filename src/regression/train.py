@@ -1,4 +1,6 @@
 import json
+import hashlib
+from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
 import joblib
@@ -15,6 +17,7 @@ from src.features.columns import feature_columns
 from src.regression.artifacts import best_params_path, reproduction_hint, write_metadata, plain_parameters
 
 ARTIFACT_DIR = Path("artifacts")
+OPTUNA_GAP_DIR = Path("outputs/experiments/optuna_xgboost_gap")
 SCORING = {
     "mae": "neg_mean_absolute_error",
     "mse": "neg_mean_squared_error",
@@ -255,7 +258,86 @@ def run_refit(model_name, output_dir=None):
     return paths
 
 
-def run_evaluate(model_name):
+def run_evaluate(model_name, phase2=False):
+    if phase2:
+        from src.evaluation.comparison import selected_result
+        from src.regression.phase2_refit import selected_parameters
+
+        is_optuna = model_name == "xgboost_optuna_gap_candidate"
+        if is_optuna:
+            recipe = OPTUNA_GAP_DIR / "selection.json"
+            decision = json.loads(recipe.read_text(encoding="utf-8"))
+            if decision["status"] != "feasible_candidate" or not decision["selected"]["feasible"]:
+                raise ValueError("No fixed feasible Optuna candidate is available for evaluation.")
+            selected = {"model": "xgboost", "version": "optuna_gap_experiment",
+                        "artifact_path": str(ARTIFACT_DIR / "experiments/optuna_xgboost_gap/regression_xgboost_gap_candidate.joblib")}
+            parameters = decision["selected"]["parameters"]
+            cv_summary = decision["selected"]
+        else:
+            selected = selected_result()
+            if model_name != selected["model_id"] or selected["version"] != "phase2_candidate":
+                raise ValueError("Final Phase 2 evaluation is limited to the already-selected candidate.")
+            parameters, recipe = selected_parameters(selected["model"])
+            summary_path = recipe.parent / f"{selected['model']}_comparison_summary.json"
+            cv_summary = json.loads(summary_path.read_text())["new_search_candidate"]
+        cfg = load_config()
+        output = Path(cfg["outputs"]["dir"]) / "phase2_analysis/heldout" / f"{model_name}_test_results.json"
+        if output.exists():
+            raise FileExistsError(f"An evaluation record already exists: {output}; do not repeat evaluation.")
+        artifact = Path(selected["artifact_path"])
+        metadata = json.loads(Path(str(artifact) + ".meta.json").read_text(encoding="utf-8"))
+        pipeline = joblib.load(artifact)
+        if metadata["selected_params"] != parameters or any(
+                pipeline.get_params()[key] != value for key, value in parameters.items()):
+            raise ValueError("The saved candidate does not match the recorded fixed recipe.")
+        checksum = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        result = {"status": "started", "model_id": model_name,
+                  "started_utc": datetime.now(timezone.utc).isoformat(),
+                  "artifact": str(artifact), "artifact_sha256": checksum(artifact),
+                  "recipe": str(recipe), "recipe_sha256": checksum(recipe),
+                  "comparison_sha256": checksum("outputs/tables/regression_model_comparison.csv"),
+                  "configuration": cfg, "selected_params": parameters,
+                  "recorded_cv": cv_summary,
+                  "versions": metadata["versions"],
+                  "holdout_status": "previously inspected historical holdout; not a blind test",
+                  "metric_policy": "raw predictions, no clipping or inference-range filtering",
+                  "selection_policy": "candidate selected by training CV before this evaluation",
+                  "evaluation_role": "experimental follow-up after earlier holdout inspection" if is_optuna else "selected Phase 2 candidate",
+                  "deployment_selection_changed": False}
+        output.parent.mkdir(parents=True, exist_ok=True)
+        # Reserve the result before accessing the holdout, so reruns cannot silently rescore it.
+        with output.open("x", encoding="utf-8") as record:
+            record.write(json.dumps(result, indent=2) + "\n")
+            record.flush()
+            try:
+                prep = prepare_evaluation_data(config=cfg)
+                membership = hashlib.sha256(prep.X_train.index.to_numpy(dtype="int64").tobytes()).hexdigest()
+                if (len(prep.X_train) != metadata["training_rows"]
+                        or membership != metadata["training_membership_sha256"]
+                        or not set(prep.groups_train).isdisjoint(prep.groups_test)):
+                    raise ValueError("Evaluation split does not match the recorded training membership.")
+                result["training_full_fit"] = regression_scores(prep.y_train, pipeline.predict(prep.X_train))
+                predictions = pipeline.predict(prep.X_test)
+                result["heldout"] = regression_scores(prep.y_test, predictions)
+                result["negative_heldout_predictions"] = int((predictions < 0).sum())
+                result["training_rows"] = len(prep.X_train)
+                result["heldout_rows"] = len(prep.X_test)
+                result["heldout_membership_sha256"] = hashlib.sha256(
+                    prep.X_test.index.to_numpy(dtype="int64").tobytes()).hexdigest()
+                result["status"] = "completed"
+                result["completed_utc"] = datetime.now(timezone.utc).isoformat()
+                if checksum(artifact) != result["artifact_sha256"]:
+                    raise ValueError("The saved artifact changed during evaluation.")
+            except Exception as exc:
+                result.update(status="failed", error=str(exc))
+                raise
+            finally:
+                record.seek(0)
+                record.write(json.dumps(result, indent=2, allow_nan=False) + "\n")
+                record.truncate()
+        print(json.dumps(result, indent=2))
+        print(f"Saved final evaluation: {output}")
+        return result
     get_pipeline(model_name)
     paths = {
         stage: ARTIFACT_DIR / f"regression_{model_name}_{stage}.joblib"

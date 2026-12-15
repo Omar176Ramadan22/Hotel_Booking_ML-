@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "training_rows": 41867,
+  "folds": 5,
+  "gap_threshold": 1.0,
+  "gap_definition": "mean(max(0, validation RMSE - fitting RMSE)) across folds",
+  "trial_budget": 15,
+  "search_space": {
+    "model__max_depth": "integer 2 to 8",
+    "model__min_child_weight": "log-scaled integer 5 to 100",
+    "model__reg_lambda": "loguniform 1 to 100",
+    "model__reg_alpha": "choices 0, 0.1, 1, 10",
+    "model__n_estimators": "choices 100, 200, 300, 400, 500"
+  },
+  "original_params": {
+    "model__colsample_bytree": 0.6873761748867334,
+    "model__learning_rate": 0.06178509299200951,
+    "model__max_depth": 10,
+    "model__n_estimators": 430,
+    "model__subsample": 0.8835558684167137,
+    "model__random_state": 42,
+    "model__min_child_weight": 1,
+    "model__reg_alpha": 0.0,
+    "model__reg_lambda": 5.0
+  },
+  "selection": "minimum CV RMSE among trials with mean gap <= threshold; ties by MAE then gap",
+  "scope": "training-only development after prior historical holdout inspection; not independent validation",
+  "optuna_version": "5.0.0",
+  "holdout_accessed": false,
+  "training_membership_sha256": "72eaeb91ce491d15408c2482099d54bce9865ad1aabc3e5a17747913bb31c327"
+}

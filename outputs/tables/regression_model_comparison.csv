@@ -1,10 +1,11 @@
-model_id,model,version,cv_rmse_mean,cv_mae_mean,cv_r2_mean,test_rmse,artifact_path,SELECTED
-xgboost_phase2_candidate,xgboost,phase2_candidate,14.153417343945724,8.293892897556631,0.872253119217493,,artifacts/phase2_candidates/regression_xgboost_phase2_candidate.joblib,True
-xgboost_tuned,xgboost,tuned,14.400593016645137,8.642966070034696,0.8677432069725579,14.605588050469613,artifacts/recreated_original/regression_xgboost_tuned.joblib,False
-random_forest_phase2_candidate,random_forest,phase2_candidate,15.224622758382628,8.651854095561397,0.8522060789398754,,artifacts/phase2_candidates/regression_random_forest_phase2_candidate.joblib,False
-xgboost_baseline,xgboost,baseline,15.461401944727559,9.66034617854018,0.8474923654737255,15.658098725819032,artifacts/recreated_original/regression_xgboost_baseline.joblib,False
-random_forest_tuned,random_forest,tuned,15.501968571587502,8.73993118579548,0.8467705847508737,15.391965275426076,artifacts/recreated_original/regression_random_forest_tuned.joblib,False
-random_forest_baseline,random_forest,baseline,15.546913807018703,8.697845612316414,0.845879999105081,15.424159285443539,artifacts/recreated_original/regression_random_forest_baseline.joblib,False
-ridge_phase2_candidate,ridge,phase2_candidate,19.778203619320006,13.632040798388445,0.7505239836096351,,artifacts/phase2_candidates/regression_ridge_phase2_candidate.joblib,False
-ridge_tuned,ridge,tuned,19.77854895746052,13.634122444620914,0.7505151268296806,20.14708736983571,artifacts/recreated_original/regression_ridge_tuned.joblib,False
-ridge_baseline,ridge,baseline,20.779633869973924,14.68425777864232,0.7246145915010092,21.30641587088488,artifacts/recreated_original/regression_ridge_baseline.joblib,False
+model_id,model,version,cv_rmse_mean,cv_mae_mean,cv_r2_mean,test_rmse,artifact_path,SELECTED,cv_gap,gap_threshold,selection_rule
+xgboost_phase2_candidate,xgboost,phase2_candidate,14.153417343945724,8.293892897556631,0.872253119217493,,artifacts/phase2_candidates/regression_xgboost_phase2_candidate.joblib,False,,,
+xgboost_tuned,xgboost,tuned,14.400593016645137,8.642966070034696,0.8677432069725579,14.605588050469613,artifacts/recreated_original/regression_xgboost_tuned.joblib,False,,,
+random_forest_phase2_candidate,random_forest,phase2_candidate,15.224622758382628,8.651854095561397,0.8522060789398754,,artifacts/phase2_candidates/regression_random_forest_phase2_candidate.joblib,False,,,
+xgboost_baseline,xgboost,baseline,15.461401944727559,9.66034617854018,0.8474923654737255,15.658098725819032,artifacts/recreated_original/regression_xgboost_baseline.joblib,False,,,
+random_forest_tuned,random_forest,tuned,15.501968571587502,8.73993118579548,0.8467705847508737,15.391965275426076,artifacts/recreated_original/regression_random_forest_tuned.joblib,False,,,
+random_forest_baseline,random_forest,baseline,15.546913807018703,8.697845612316414,0.845879999105081,15.424159285443539,artifacts/recreated_original/regression_random_forest_baseline.joblib,False,,,
+ridge_phase2_candidate,ridge,phase2_candidate,19.778203619320006,13.632040798388445,0.7505239836096351,,artifacts/phase2_candidates/regression_ridge_phase2_candidate.joblib,False,,,
+ridge_tuned,ridge,tuned,19.77854895746052,13.634122444620914,0.7505151268296806,20.14708736983571,artifacts/recreated_original/regression_ridge_tuned.joblib,False,,,
+ridge_baseline,ridge,baseline,20.779633869973924,14.68425777864232,0.7246145915010092,21.30641587088488,artifacts/recreated_original/regression_ridge_baseline.joblib,False,,,
+xgboost_optuna_gap_candidate,xgboost,optuna_gap_experiment,16.438559551577253,10.463124483161689,0.8276445289796467,16.5875544859226,artifacts/experiments/optuna_xgboost_gap/regression_xgboost_gap_candidate.joblib,True,0.7142587443831602,1.0,TA-approved mean CV gap <= 1; lowest CV RMSE among feasible Optuna trials

@@ -15,8 +15,11 @@ def build_parser():
             required=True,
         )
         command.add_argument("--model")
+        if name == "evaluate":
+            command.add_argument("--model-id", help="Explicit evaluation of the selected Phase 2 or fixed xgboost_optuna_gap_candidate version.")
         if name == "refit":
             command.add_argument("--output-dir", help="Refit artifact directory (default: artifacts/)")
+            command.add_argument("--stage", choices=["original", "phase2_candidate", "optuna_gap_candidate"], default="original")
     commands.add_parser("cluster")
     compare = commands.add_parser("compare")
     compare.add_argument("--task", choices=["regression"], required=True)
@@ -29,7 +32,7 @@ def build_parser():
     predict.add_argument("--model")
     predict.add_argument(
         "--model-id",
-        help="Exact model version, e.g. xgboost_phase2_candidate.",
+        help="Exact model version, e.g. xgboost_optuna_gap_candidate.",
     )
     predict.add_argument("--stage", choices=["baseline", "tuned"], default="tuned")
     predict.add_argument(
@@ -86,6 +89,26 @@ def main():
             from src.evaluation.comparison import show_results
 
             show_results()
+        elif args.command == "evaluate" and args.model_id is not None:
+            from src.regression.train import run_evaluate
+
+            if args.model is not None:
+                parser.error("Use either --model-id or --model, not both.")
+            run_evaluate(args.model_id, phase2=True)
+        elif args.command == "refit" and args.stage == "optuna_gap_candidate":
+            from src.regression.phase2_refit import run_optuna_refit
+
+            if args.model != "xgboost":
+                parser.error("Optuna gap reproduction supports --model xgboost only.")
+            run_optuna_refit(output_dir=args.output_dir)
+        elif args.command == "refit" and args.stage == "phase2_candidate":
+            from src.regression.phase2_refit import run_phase2_refit
+
+            if args.model is None:
+                parser.error("--model is required for refit")
+            names = list(MODELS) if args.model == "all" else [args.model]
+            for name in names:
+                run_phase2_refit(name, output_dir=args.output_dir)
         else:
             if args.model is None:
                 parser.error("--model is required for regression")

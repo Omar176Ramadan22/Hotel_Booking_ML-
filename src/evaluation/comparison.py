@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import math
+import hashlib
 
 import pandas as pd
 
@@ -9,9 +10,43 @@ import pandas as pd
 EXPECTED_MODELS = {"ridge", "xgboost", "random_forest"}
 
 
+def deployment_candidate(directory="outputs", include_evaluation=True):
+    path = Path(directory) / "results/regression_deployment_selection.json"
+    if not path.exists():
+        return None
+    policy = json.loads(path.read_text(encoding="utf-8"))
+    recipe = Path(directory) / policy["recipe"]
+    if hashlib.sha256(recipe.read_bytes()).hexdigest() != policy["recipe_sha256"]:
+        raise ValueError("The approved deployment recipe changed; review selection explicitly.")
+    decision = json.loads(recipe.read_text(encoding="utf-8"))
+    chosen = decision["selected"]
+    if (policy["model_id"] != "xgboost_optuna_gap_candidate"
+            or decision["status"] != "feasible_candidate" or chosen["trial"] != policy["trial"]
+            or not chosen["feasible"] or chosen["gap"] > policy["gap_threshold"]):
+        raise ValueError("Deployment must match the approved feasible Optuna trial.")
+    test_rmse = float("nan")
+    result_path = Path(directory) / f"phase2_analysis/heldout/{policy['model_id']}_test_results.json"
+    if include_evaluation and result_path.exists():
+        recorded = json.loads(result_path.read_text())
+        if (recorded["model_id"] != policy["model_id"] or recorded["status"] != "completed"
+                or recorded["recipe_sha256"] != policy["recipe_sha256"]):
+            raise ValueError("The recorded evaluation does not match the approved recipe.")
+        test_rmse = float(recorded["heldout"]["RMSE"])
+    return {"model_id": policy["model_id"], "model": "xgboost", "version": "optuna_gap_experiment",
+            "cv_rmse_mean": chosen["cv_rmse"], "cv_mae_mean": chosen["cv_mae"],
+            "cv_r2_mean": chosen["cv_r2"], "test_rmse": test_rmse,
+            "artifact_path": policy["artifact_path"], "cv_gap": chosen["gap"],
+            "gap_threshold": policy["gap_threshold"], "selection_rule": policy["selection_rule"]}
+
+
+def selection_description(selected):
+    rule = selected.get("selection_rule")
+    return rule if isinstance(rule, str) and rule else "lowest CV RMSE, then CV MAE, then highest CV R2"
+
+
 def selected_result(path="outputs/tables/regression_model_comparison.csv"):
     """Return the single automatically selected model version."""
-    table = pd.read_csv(path)
+    table = pd.read_csv(path, float_precision="round_trip")
     selected = table.loc[
         table["SELECTED"].astype(str).str.lower() == "true"
     ]
@@ -34,9 +69,9 @@ def show_results():
     selected = selected_result(path)
     print(
         f"\nSelected model version: {selected['model_id']} "
-        "(lowest CV RMSE, then CV MAE, then highest CV R2)."
+        f"({selection_description(selected)})."
     )
-    print("Historical holdout RMSE values are reference records only.")
+    print("Held-out scores are recorded separately and never determine the ranking.")
 
 
 def _original_model_rows(directory):
@@ -213,10 +248,10 @@ def _phase2_ridge_candidate(directory):
 
 def run_compare(directory="outputs"):
     """
-    Compare all nine saved model versions.
+    Compare the original nine versions and any explicitly approved deployment candidate.
 
-    Selection uses CV metrics only. Historical holdout metrics are
-    retained for reference and never influence the ranking.
+    The approved gap-constrained recipe takes precedence over the historical RMSE ranking.
+    Held-out metrics are informational and never influence the ranking.
     """
     directory = Path(directory)
 
@@ -247,7 +282,7 @@ def run_compare(directory="outputs"):
             "The comparison does not contain all nine expected versions."
         )
 
-    # Lowest CV RMSE wins. CV MAE and then CV R2 break ties.
+    # Lowest CV RMSE wins unless an explicitly approved deployment recipe is recorded.
     # Holdout metrics are deliberately excluded from this ordering.
     table = table.sort_values(
         ["cv_rmse_mean", "cv_mae_mean", "cv_r2_mean"],
@@ -255,7 +290,12 @@ def run_compare(directory="outputs"):
         kind="stable",
     ).reset_index(drop=True)
 
-    table["SELECTED"] = table.index == 0
+    approved = deployment_candidate(directory)
+    if approved is not None:
+        table = pd.concat([table, pd.DataFrame([approved])], ignore_index=True)
+        table["SELECTED"] = table["model_id"] == approved["model_id"]
+    else:
+        table["SELECTED"] = table.index == 0
 
     output_path = directory / "tables/regression_model_comparison.csv"
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -263,10 +303,10 @@ def run_compare(directory="outputs"):
 
     print(table.to_string(index=False))
 
-    selected = table.iloc[0]
+    selected = table.loc[table["SELECTED"]].iloc[0]
     print(
         f"\nSelected model version: {selected['model_id']} "
-        "(lowest CV RMSE, then CV MAE, then highest CV R2)."
+        f"({selection_description(selected)})."
     )
     print("Historical holdout RMSE values are reference records only.")
 

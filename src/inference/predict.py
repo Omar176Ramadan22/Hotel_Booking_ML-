@@ -147,6 +147,8 @@ def default_model_id():
 
 def _model_parts(model_id):
     """Split a model version ID into its algorithm and version."""
+    if model_id == "xgboost_optuna_gap_candidate":
+        return "xgboost", "optuna_gap_experiment"
     for model in MODELS:
         for version in ("baseline", "tuned", "phase2_candidate"):
             if model_id == f"{model}_{version}":
@@ -160,7 +162,9 @@ def _model_artifact(model_id):
     """Resolve a version identifier to its saved artifact."""
     model, version = _model_parts(model_id)
 
-    if version == "phase2_candidate":
+    if version == "optuna_gap_experiment":
+        relative_path = Path("experiments/optuna_xgboost_gap/regression_xgboost_gap_candidate.joblib")
+    elif version == "phase2_candidate":
         relative_path = (
             Path("phase2_candidates")
             / f"regression_{model}_phase2_candidate.joblib"
@@ -170,8 +174,20 @@ def _model_artifact(model_id):
             Path("recreated_original")
             / f"regression_{model}_{version}.joblib"
         )
+        if not (ARTIFACT_DIR / relative_path).exists():
+            relative_path = Path(f"regression_{model}_{version}.joblib")
 
     return ARTIFACT_DIR / relative_path
+
+
+def _version_reproduction_hint(model_id, artifact):
+    model, version = _model_parts(model_id)
+    command = f"run: python main.py refit --task regression --model {model}"
+    if version == "phase2_candidate":
+        command += " --stage phase2_candidate"
+    elif version == "optuna_gap_experiment":
+        command += " --stage optuna_gap_candidate"
+    return f'{command} --output-dir "{artifact.parent}" (use an empty directory if files already exist)'
 
 
 
@@ -194,15 +210,11 @@ def predict_bookings(
 
     if model_id is not None:
         artifact = _model_artifact(model_id)
-        reproduction = (
-            f"Restore the saved {model_id} artifact and its matching bounds file."
-        )
+        reproduction = _version_reproduction_hint(model_id, artifact)
     elif model_name is None:
         model_id = default_model_id()
         artifact = _model_artifact(model_id)
-        reproduction = (
-            f"Restore the saved {model_id} artifact and its matching bounds file."
-        )
+        reproduction = _version_reproduction_hint(model_id, artifact)
     else:
         if model_name not in MODELS or stage not in {"baseline", "tuned"}:
             raise ValueError(
