@@ -105,7 +105,7 @@ source .venv/bin/activate
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ## Initial EDA
@@ -158,12 +158,10 @@ Planned examples:
 ```bash
 python main.py analyze
 python main.py train --task regression
-python main.py train --task classification
 python main.py tune --task regression
 python main.py evaluate
 python main.py cluster
 python main.py predict --task regression
-python main.py predict --task classification
 ```
 
 ## Classification workflow and demo
@@ -172,19 +170,27 @@ From the repository root, activate the project environment and run the modular
 workflow against the cleaned H2 data:
 
 ```powershell
-python -m pip install -r src/classification/requirements.txt
+python -m pip install -r requirements.txt
 $env:H2_DATA_PATH = (Resolve-Path notebooks/data/H2_clean.csv).Path
 python -m src.classification.run_all
 python -m src.classification.predict examples/classification_booking.json
+python -m src.classification.predict examples/classification_booking_not_canceled.json
 python -m src.classification.predict examples/classification_booking.json --model "Random Forest"
+python -m src.classification.predict examples/classification_booking.json --model "Stacking tuned bases"
 ```
+
+The examples demonstrate both decisions with the verified default model.
+The original example returns Canceled (score 0.9808). The second example
+returns Not canceled (score 0.2994). Both use threshold 0.59.
 
 The demo loads the latest completed local classification run by default.
 The verified full run selected **Tuned Random Forest at 0.59** using the
 validation accuracy criterion and a 65% cancellation recall floor.
 To use a specific run, pass `--artifact-dir "outputs/classification_optuna_<timestamp>/models"`.
-Keep the run's `model_metadata.json` next to its `models/` directory. Generate
-the model files locally with the training command above.
+Keep the run's `model_metadata.json` next to its `models/` directory. Train from
+the extracted repository with `python -m src.classification.run_all`. This
+keeps the Python import paths used to save and load the stacking model consistent.
+Keep all generated model and preprocessing files local. The verification used Python 3.14.2, scikit-learn 1.9.1, XGBoost 3.4.1, Optuna 5.1.0, and joblib 1.6.0.
 
 Run the dimensionality comparison separately with:
 
@@ -192,9 +198,8 @@ Run the dimensionality comparison separately with:
 python -m src.classification.evaluation.dimensionality_reduction
 ```
 
-The experiment compares original features against PCA for baseline Logistic
-Regression, Random Forest, XGBoost, and MLP. It also evaluates LDA for Logistic
-Regression. PCA is fitted inside each grouped training fold. The final
+The dimensionality trial compares original features, PCA, and one-component LDA
+for baseline Logistic Regression. PCA is fitted inside each grouped training fold. The final
 training-only refit retains 88 principal components from 109 encoded inputs
 and explains 95.37% of standardized variance. See the
 [PCA/LDA comparison](reports/classification_pca_lda_comparison.csv).
