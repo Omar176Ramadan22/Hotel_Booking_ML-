@@ -1,0 +1,79 @@
+{
+  "status": "feasible_candidate",
+  "baseline": {
+    "train_rmse": 7.839575132357247,
+    "cv_rmse": 14.15888021698639,
+    "cv_rmse_std": 0.37667825480263034,
+    "cv_mae": 8.29278786706934,
+    "cv_r2": 0.8721516815095182,
+    "gap": 6.319305084629143
+  },
+  "completed_trials": 15,
+  "feasible_trials": 12,
+  "selected": {
+    "trial": 10,
+    "train_rmse": 15.724300807194094,
+    "cv_rmse": 16.438559551577253,
+    "cv_rmse_std": 0.37628659935602743,
+    "cv_mae": 10.463124483161689,
+    "cv_r2": 0.8276445289796467,
+    "gap": 0.7142587443831602,
+    "feasible": true,
+    "parameters": {
+      "model__colsample_bytree": 0.6873761748867334,
+      "model__learning_rate": 0.06178509299200951,
+      "model__max_depth": 7,
+      "model__n_estimators": 200,
+      "model__subsample": 0.8835558684167137,
+      "model__random_state": 42,
+      "model__min_child_weight": 66,
+      "model__reg_alpha": 1.0,
+      "model__reg_lambda": 82.44713815687852
+    }
+  },
+  "lowest_cv_trial": {
+    "trial": 9,
+    "train_rmse": 10.240081592791501,
+    "cv_rmse": 14.447689565514295,
+    "cv_rmse_std": 0.3169501580756,
+    "cv_mae": 8.697037443655077,
+    "cv_r2": 0.8668689354629924,
+    "gap": 4.207607972722793,
+    "feasible": false,
+    "parameters": {
+      "model__colsample_bytree": 0.6873761748867334,
+      "model__learning_rate": 0.06178509299200951,
+      "model__max_depth": 8,
+      "model__n_estimators": 500,
+      "model__subsample": 0.8835558684167137,
+      "model__random_state": 42,
+      "model__min_child_weight": 8,
+      "model__reg_alpha": 1.0,
+      "model__reg_lambda": 2.2304574959969266
+    }
+  },
+  "smallest_gap_trial": {
+    "trial": 6,
+    "train_rmse": 18.68916226586869,
+    "cv_rmse": 18.866761742173704,
+    "cv_rmse_std": 0.44203213185908136,
+    "cv_mae": 13.005182659921292,
+    "cv_r2": 0.7729685951953683,
+    "gap": 0.28386514894870984,
+    "feasible": true,
+    "parameters": {
+      "model__colsample_bytree": 0.6873761748867334,
+      "model__learning_rate": 0.06178509299200951,
+      "model__max_depth": 2,
+      "model__n_estimators": 500,
+      "model__subsample": 0.8835558684167137,
+      "model__random_state": 42,
+      "model__min_child_weight": 11,
+      "model__reg_alpha": 1.0,
+      "model__reg_lambda": 67.19969763835446
+    }
+  },
+  "production_replaced": false,
+  "holdout_evaluated": false,
+  "limitation": "Meeting the chosen gap policy is not proof of no overfitting or good future generalization"
+}

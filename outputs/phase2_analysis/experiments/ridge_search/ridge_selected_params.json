@@ -1,0 +1,8 @@
+{
+    "model": "ridge",
+    "best_params": {
+        "model__alpha": 4.997040685255814e-05,
+        "preprocess__encode__num__polynomial__degree": 2,
+        "model__random_state": 42
+    }
+}

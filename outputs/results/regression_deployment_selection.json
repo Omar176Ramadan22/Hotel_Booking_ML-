@@ -1,0 +1,10 @@
+{
+  "model_id": "xgboost_optuna_gap_candidate",
+  "trial": 10,
+  "gap_threshold": 1.0,
+  "recipe": "experiments/optuna_xgboost_gap/selection.json",
+  "recipe_sha256": "998bf673e843f4dd4065940b2ad6996d65df7511028399b62d2eeab73adef5af",
+  "artifact_path": "artifacts/experiments/optuna_xgboost_gap/regression_xgboost_gap_candidate.joblib",
+  "selection_rule": "TA-approved mean CV gap <= 1; lowest CV RMSE among feasible Optuna trials",
+  "decision_context": "User-confirmed TA preference after historical holdout inspection; not a blind model-selection study"
+}

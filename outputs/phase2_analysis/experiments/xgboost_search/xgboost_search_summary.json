@@ -1,0 +1,55 @@
+{
+    "model": "xgboost",
+    "search_method": "RandomizedSearchCV",
+    "candidates": 15,
+    "search_cv_folds": 3,
+    "comparison_cv_folds": 5,
+    "optimization_metric": "RMSE",
+    "search_time_seconds": 253.17243689997122,
+    "original_params": {
+        "model__colsample_bytree": 0.6873761748867334,
+        "model__learning_rate": 0.06178509299200951,
+        "model__max_depth": 8,
+        "model__n_estimators": 430,
+        "model__subsample": 0.7973035063015821,
+        "model__random_state": 42
+    },
+    "selected_search_params": {
+        "model__max_depth": 10,
+        "model__min_child_weight": 1,
+        "model__reg_alpha": 0.0,
+        "model__reg_lambda": 5.0,
+        "model__subsample": 0.8835558684167137
+    },
+    "best_search_cv_rmse": 14.42728734821781,
+    "search_space": {
+        "model__max_depth": [
+            6,
+            7,
+            8,
+            9,
+            10
+        ],
+        "model__min_child_weight": [
+            1,
+            3,
+            5
+        ],
+        "model__reg_lambda": [
+            1.0,
+            3.0,
+            5.0,
+            10.0
+        ],
+        "model__reg_alpha": [
+            0.0,
+            0.01,
+            0.1,
+            1.0
+        ],
+        "model__subsample": [
+            0.7,
+            1.0
+        ]
+    }
+}

@@ -1,0 +1,45 @@
+{
+  "model": "random_forest",
+  "stage": "phase2_candidate",
+  "parameters": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": 30,
+    "max_features": 0.7,
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 2,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 189,
+    "n_jobs": -1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false,
+    "numeric_degree": 1
+  },
+  "seed": 42,
+  "training_rows": 41867,
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "python": "3.14.3"
+  },
+  "selected_params": {
+    "model__max_depth": 30,
+    "model__max_features": 0.7,
+    "model__min_samples_leaf": 2,
+    "model__n_estimators": 189,
+    "model__random_state": 42
+  },
+  "recipe_source": "outputs\\phase2_analysis\\experiments\\random_forest_search\\random_forest_search_summary.json",
+  "recipe_sha256": "7e065f266181da6e434e3acd4d4c4cc7987bce74b0bcb1111e8597f3e9832cc4",
+  "fit_scope": "original training partition only",
+  "training_membership_sha256": "72eaeb91ce491d15408c2482099d54bce9865ad1aabc3e5a17747913bb31c327"
+}

@@ -1,0 +1,25 @@
+{
+  "protected_preexisting_files_unchanged": 148,
+  "trial_count": 15,
+  "feasible_trial_count": 12,
+  "cv_fits": 80,
+  "final_training_fits": 1,
+  "training_rows": 41867,
+  "frozen_fold_membership_matches": true,
+  "selected_trial": 10,
+  "selected_mean_gap": 0.7142587443831602,
+  "selected_max_fold_gap": 1.466812356822798,
+  "cv_rmse_increase_percent": 16.100703584284414,
+  "example_ADR": 126.90596008300781,
+  "artifact_bytes": 751690,
+  "artifact_sha256": "71e526b008960fb93c30d8b2fd3107639a09c0a568b672aad592bd834dc11eae",
+  "model_parameters_match": true,
+  "metadata_and_bounds_exist": true,
+  "production_replaced": false,
+  "holdout_accessed": false,
+  "optuna_version": "5.0.0",
+  "safe_tests": {
+    "passed": 191,
+    "deselected": 4
+  }
+}

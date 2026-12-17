@@ -1,0 +1,12 @@
+{
+    "repository": "Omar176Ramadan22/Hotel_Booking_ML-",
+    "reference_branch": "xgboost-rf-phase2",
+    "reference_commit": "84ffa95c8a5386c872bdbbc6e52b12ae37a6ce0d",
+    "reference_script_sha256": {
+        "phase2_xgboost_search.py": "fdc67ad8986c814b698a54b6d1df761f6e143f9949a7382e4b823aedd61ac28a",
+        "phase2_random_forest_search.py": "7639b13503f131b652c0be179fc27a4f577b7f40e4161ccb4202e3cc09f159c0"
+    },
+    "shared_code_and_config": "Compared equal after newline normalization: config, preparation, grouping, cleaning, features, preprocessing, model factory, artifact helpers, Ridge recipe and requirements.",
+    "fold_evidence": "Both saved Phase 2 XGBoost and RF training OOF memberships, labels and folds match exactly.",
+    "note": "Peer candidate-saving code and fitted Phase 2 tree artifacts are not present in this checkout or tracked on that branch; common project artifact helpers were reused."
+}

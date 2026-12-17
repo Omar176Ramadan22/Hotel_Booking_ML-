@@ -1,0 +1,3 @@
+configuration,parameters,cv_rmse_mean,cv_rmse_std,cv_mae_mean,cv_r2_mean,train_rmse_mean,fit_time_s_mean
+original_tuned,"{""model__alpha"": 0.0001, ""preprocess__encode__num__polynomial__degree"": 2, ""model__random_state"": 42}",19.77854895746052,0.3423687897308868,13.634122444620914,0.7505151268296806,19.55971714386073,0.49675741195678713
+new_search_candidate,"{""model__alpha"": 4.997040685255814e-05, ""preprocess__encode__num__polynomial__degree"": 2, ""model__random_state"": 42}",19.778203619320006,0.34187435142589534,13.632040798388445,0.7505239836096351,19.55797234951705,0.5072659492492676
