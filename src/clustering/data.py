@@ -1,4 +1,4 @@
-"""Shared data preparation for hotel booking clustering."""
+"""El file da byegahhez el hotel booking data 3ashan el clustering."""
 
 import calendar
 
@@ -20,7 +20,7 @@ from src.data.load import load_clean
 SEED = 42
 
 # -------------------------------------------------
-# 1. Feature definitions
+# 1. Hena bn7aded asamy el features elly hanesta5demha.
 # -------------------------------------------------
 
 NUMERIC_COLUMNS = [
@@ -87,16 +87,17 @@ SEASONAL_COLUMNS = [
 
 
 # -------------------------------------------------
-# 2. Load and create booking features
+# 2. Ben2ra el raw data w ben3mel features gedeeda.
 # -------------------------------------------------
 
+# El function de bt2ra el CSV, bet3amel m3 el cleaning, w bet3mel features gedeeda.
 def load_booking_data(path="data/H2.csv"):
-    """Load cleaned data and engineer reusable features."""
+    """Ben2ra el data ba3d el cleaning w benzawed features han7tagha."""
 
     df, cleaning_log = load_clean(path)
     df = df.copy()
 
-    # Convert source columns to numeric values.
+    # Ben7awel el columns elly mafrood teb2a arqam le numeric values.
     numeric_source_columns = [
         "LeadTime",
         "ArrivalDateYear",
@@ -117,10 +118,10 @@ def load_booking_data(path="data/H2.csv"):
             df[column], errors="coerce"
         )
 
-    # Four missing Children values are treated as zero.
+    # 3andena 4 values missing fe Children, fa han3taberhom zero.
     df["Children"] = df["Children"].fillna(0)
 
-    # Feature engineering.
+    # Hena ben7seb features gedeeda men columns mawgooda.
     df["TotalNights"] = (
         df["StaysInWeekendNights"]
         + df["StaysInWeekNights"]
@@ -141,7 +142,7 @@ def load_booking_data(path="data/H2.csv"):
     ).astype(int)
 
     # -------------------------------------------------
-    # 3. Estimate booking date and prepare month data
+    # 3. Ben7seb BookingDate ta2reby w benegahhez month data.
     # -------------------------------------------------
 
     month_map = {
@@ -185,7 +186,7 @@ def load_booking_data(path="data/H2.csv"):
         df["BookingDate"].dt.month_name()
     )
 
-    # Cyclical encoding: December is close to January.
+    # Cyclical encoding: December laz2a fe January, fa sin/cos byewado7o el qorb da.
     df["BookingMonthSin"] = np.sin(
         2 * np.pi * (df["BookingMonthNumber"] - 1) / 12
     )
@@ -202,7 +203,7 @@ def load_booking_data(path="data/H2.csv"):
         2 * np.pi * (df["ArrivalMonthNumber"] - 1) / 12
     )
 
-    # Validate the features used in the experiments.
+    # Net2aked en kol el features elly hanesta5demha mafihash missing values.
     required = (
         NUMERIC_COLUMNS
         + FLAG_COLUMNS
@@ -221,32 +222,18 @@ def load_booking_data(path="data/H2.csv"):
     return df, cleaning_log
 
 
-# Compatibility helper for the old clustering code.
-def load_cluster_data(path="data/H2.csv"):
-    """Return the original 14 selected clustering columns."""
-
-    df, _ = load_booking_data(path)
-
-    columns = (
-        NUMERIC_COLUMNS
-        + FLAG_COLUMNS
-        + CATEGORICAL_COLUMNS
-    )
-
-    return df[columns].copy()
-
-
 # -------------------------------------------------
-# 4. Shared preprocessing builder
+# 4. Hena benbny el preprocessing transformers elly hanesta5demha.
 # -------------------------------------------------
 
+# El function de betgahhez transformer lel numeric, flags w categorical columns.
 def build_mixed_preprocessor(
     numeric_columns,
     log_columns,
     flag_columns,
     categorical_columns,
 ):
-    """Build preprocessing for numerical, binary and categorical data."""
+    """Benbny preprocessing lel numeric, binary w categorical columns."""
 
     transformers = []
 
@@ -300,11 +287,12 @@ def build_mixed_preprocessor(
 
 
 # -------------------------------------------------
-# 5. Common train / validation / test split
+# 5. Ben2asem el data le train, validation w test b nafs el seed.
 # -------------------------------------------------
 
+# El function de bt2asem el cleaned data le train, validation w test.
 def split_data(df, seed=SEED):
-    """Create the same 70/15/15 split for every experiment."""
+    """Ben2asem el data 70% train, 15% validation w 15% test."""
 
     rng = np.random.RandomState(seed)
     indices = rng.permutation(len(df))
@@ -330,11 +318,12 @@ def split_data(df, seed=SEED):
 
 
 # -------------------------------------------------
-# 6. Prepare the four feature experiments
+# 6. Benegahhez el 4 feature representations kolohom.
 # -------------------------------------------------
 
+# El function de betgahhez el 4 representations w btesta5dem nafs el split le kolohom.
 def prepare_experiments(path="data/H2.csv"):
-    """Prepare four feature representations using one shared split."""
+    """Benegahhez 4 representations w besta5dem nafs el data split le kolohom."""
 
     df, cleaning_log = load_booking_data(path)
 
@@ -342,7 +331,7 @@ def prepare_experiments(path="data/H2.csv"):
 
     representations = {}
 
-    # A. Full 48-feature representation.
+    # A. mixed_48: numeric + binary + categorical ba3d OneHotEncoding.
     full_preprocessor = build_mixed_preprocessor(
         NUMERIC_COLUMNS,
         LOG_COLUMNS,
@@ -370,7 +359,7 @@ def prepare_experiments(path="data/H2.csv"):
         full_preprocessor.transform(test)
     )
 
-    # B. Four core booking features.
+    # B. selected_4: 4 basic features elly hanesta5demhom lel model.
     core_transformer = QuantileTransformer(
         n_quantiles=min(1000, len(train)),
         output_distribution="normal",
@@ -387,7 +376,7 @@ def prepare_experiments(path="data/H2.csv"):
         "X_test": core_transformer.transform(test[CORE_4]),
     }
 
-    # C. Customer profile features.
+    # C. customer_profile: features betwasaf no3 el customer w el booking.
     customer_preprocessor = build_mixed_preprocessor(
         CUSTOMER_NUMERIC,
         LOG_COLUMNS,
@@ -409,7 +398,7 @@ def prepare_experiments(path="data/H2.csv"):
         "X_test": customer_preprocessor.transform(test),
     }
 
-    # D. Seasonal and booking timing features.
+    # D. seasonal_timing: features btwasaf season w wa2t el booking/wesool.
     seasonal_transformer = StandardScaler()
 
     representations["seasonal_timing"] = {
