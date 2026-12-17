@@ -27,7 +27,14 @@ artifacts/*
 
 
 !artifacts/.gitkeep
+# Cleaned dataset written by the YAML cleaning step (large, regenerable)
 outputs/data/
+
+# Generated clustering model artifacts
+outputs/models/*.joblib
+
+# Generated reports
+outputs/reports/*.json
 
 # Local experiment scratch files are not part of the submission.
 /work/

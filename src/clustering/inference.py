@@ -13,6 +13,7 @@ import sklearn
 import warnings
 
 from src.clustering.models import agglomerative_predict
+from src.clustering.cluster_names import get_cluster_name
 
 MODELS_DIR = Path("outputs/models")
 MODEL_NAMES = ["kmeans", "gmm", "agglomerative"]
@@ -151,6 +152,11 @@ def predict_booking(
             "algorithm": algorithm,
             "representation": representation,
             "cluster": int(label),
+            "cluster_name": get_cluster_name(
+                representation,
+                algorithm,
+                int(label),
+            ),
             "cluster_profile": profile_by_cluster.get(int(label)),
         }
         if probabilities is not None:
