@@ -1,0 +1,4 @@
+Cluster,Bookings,Share_Percent,LeadTime_Median,TotalNights_Median,TotalGuests_Median,ADR_Median,TotalOfSpecialRequests_Median,IsRepeatedGuest_Percent,HasKids_Percent,HadPreviousCancellation_Percent,Top_MarketSegment,Top_MarketSegment_Share_Percent,Top_CustomerType,Top_CustomerType_Share_Percent,Top_Meal,Top_Meal_Share_Percent,Top_DistributionChannel,Top_DistributionChannel_Share_Percent,Top_ReservedRoomType,Top_ReservedRoomType_Share_Percent,Top_ArrivalDateMonth,Top_ArrivalDateMonth_Share_Percent,Top_BookingMonth,Top_BookingMonth_Share_Percent
+0,35521,78.79,65.0,3.0,2.0,106.25,1.0,1.35,10.09,1.95,Online TA,68.6,Transient,83.15,BB,77.89,TA/TO,88.27,A,69.09,August,12.36,January,16.14
+1,7255,16.09,18.0,1.0,2.0,104.0,0.0,7.48,9.46,3.4,Online TA,59.35,Transient,84.08,BB,74.22,TA/TO,71.98,A,77.45,August,11.25,February,11.16
+2,2309,5.12,0.0,1.0,2.0,98.0,0.0,13.12,7.19,2.73,Online TA,38.85,Transient,88.7,BB,76.87,TA/TO,46.08,A,79.73,August,15.33,August,15.33
