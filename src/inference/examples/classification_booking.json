@@ -1,0 +1,22 @@
+{
+  "LeadTime": 82,
+  "ArrivalDateYear": 2017,
+  "ArrivalDateMonth": "June",
+  "ArrivalDateWeekNumber": 24,
+  "ArrivalDateDayOfMonth": 14,
+  "StaysInWeekendNights": 1,
+  "StaysInWeekNights": 2,
+  "Adults": 2,
+  "Children": 1,
+  "Babies": 0,
+  "Meal": "BB",
+  "Country": "PRT",
+  "MarketSegment": "Online TA",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "PreviousCancellations": 1,
+  "PreviousBookingsNotCanceled": 0,
+  "ReservedRoomType": "A",
+  "DepositType": "No Deposit",
+  "CustomerType": "Transient"
+}

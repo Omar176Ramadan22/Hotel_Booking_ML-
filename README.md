@@ -118,6 +118,20 @@ notebooks/01_eda.ipynb
 
 The notebook is for exploration. The final implementation will live under `src/`; the project specification does not accept a notebook-only solution.
 
+
+## Classification (`IsCanceled`)
+
+Code: `src/classification/` (details in `src/classification/README.md`). Run everything from the repository root.
+
+| Task | Command |
+|---|---|
+| Train and save all five models into `artifacts/` | `python -m src.classification.train` |
+| Full comparison: EDA, all models, diagnostics | `python -m src.classification.run_all` |
+| Try the saved models (GUI-style example) | `python src/inference/gui_classification.py` |
+| Classification tests | `python -m pytest tests/test_classification_preprocessing.py` |
+
+Reports: `outputs/reports/classification/`. Integration notes: `CLASSIFICATION_CHANGELOG.md`.
+
 ## Main application
 
 The shared regression data foundation is implemented without model experiments:
@@ -163,7 +177,6 @@ python main.py tune --task regression
 python main.py evaluate
 python main.py cluster
 python main.py predict --task regression
-python main.py predict --task classification
 ```
 
 ## Team contributions

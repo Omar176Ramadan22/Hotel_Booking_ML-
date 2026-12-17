@@ -1,12 +1,15 @@
-pandas
-numpy
-scikit-learn
-joblib
-xgboost
-optuna
-matplotlib
-seaborn
+# Versions the saved models were trained and verified with (Python 3.13).
+# Keep scikit-learn and xgboost at these versions when loading artifacts/*.joblib.
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+joblib==1.6.0
+optuna==5.1.0
+matplotlib==3.11.2
+seaborn==0.13.2
+PyYAML
 jupyter
 jupyterlab
-pyyaml
 pytest
