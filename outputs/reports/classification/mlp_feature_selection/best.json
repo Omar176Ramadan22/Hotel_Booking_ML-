@@ -1,0 +1,94 @@
+{
+  "primary": {
+    "params": {
+      "shape": "4",
+      "alpha": 2.421383914728855,
+      "batch_size": 512,
+      "lr": 0.0008002879038058335,
+      "pos_weight": 2.8824310495617214,
+      "importance_threshold": -0.0007125240737140906
+    },
+    "cv": {
+      "Accuracy": 0.6389981147320226,
+      "Precision": 0.44775673150108697,
+      "Recall": 0.8353990191707534,
+      "F1": 0.5829862622544761,
+      "ROC_AUC": 0.7793793781567007,
+      "PR_AUC": 0.6143096014045026,
+      "Train_F1": 0.5897942278916629,
+      "Gap": 0.006807965637186775
+    },
+    "features": [
+      "LeadTime",
+      "ArrivalDateYear",
+      "ArrivalDateMonth",
+      "ArrivalDateWeekNumber",
+      "ArrivalDateDayOfMonth",
+      "StaysInWeekendNights",
+      "StaysInWeekNights",
+      "Adults",
+      "Children",
+      "Babies",
+      "Meal",
+      "Country",
+      "MarketSegment",
+      "DistributionChannel",
+      "IsRepeatedGuest",
+      "PreviousCancellations",
+      "PreviousBookingsNotCanceled",
+      "ReservedRoomType",
+      "DepositType",
+      "CustomerType",
+      "total_guests"
+    ],
+    "dropped": []
+  },
+  "extended": {
+    "params": {
+      "shape": "4",
+      "alpha": 0.002407301723047127,
+      "batch_size": 128,
+      "lr": 0.00030168220699204173,
+      "pos_weight": 2.20420252569911,
+      "importance_threshold": -0.00047685655716156136
+    },
+    "cv": {
+      "Accuracy": 0.7469970374360356,
+      "Precision": 0.46244361726719535,
+      "Recall": 0.6041016495764601,
+      "F1": 0.523579035191483,
+      "ROC_AUC": 0.8000755410383873,
+      "PR_AUC": 0.6435447552995857,
+      "Train_F1": 0.5322899504450147,
+      "Gap": 0.008710915253531737
+    },
+    "features": [
+      "LeadTime",
+      "ArrivalDateYear",
+      "ArrivalDateMonth",
+      "ArrivalDateWeekNumber",
+      "ArrivalDateDayOfMonth",
+      "StaysInWeekendNights",
+      "StaysInWeekNights",
+      "Adults",
+      "Children",
+      "Babies",
+      "Meal",
+      "Country",
+      "MarketSegment",
+      "DistributionChannel",
+      "IsRepeatedGuest",
+      "PreviousCancellations",
+      "PreviousBookingsNotCanceled",
+      "ReservedRoomType",
+      "DepositType",
+      "CustomerType",
+      "total_guests",
+      "ADR",
+      "TotalOfSpecialRequests",
+      "Agent",
+      "Company"
+    ],
+    "dropped": []
+  }
+}

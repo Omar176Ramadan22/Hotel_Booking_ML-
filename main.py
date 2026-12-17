@@ -59,6 +59,16 @@ def main():
             run_analyze()
         elif args.command == "cluster":
             print("clustering: not implemented yet")
+        elif args.command == "predict" and args.task == "classification":
+            if args.input is None:
+                parser.error("--input is required for classification prediction")
+            from src.inference.classification import predict_booking_file
+
+            print(predict_booking_file(args.input, model_name=args.model or "stacking"))
+        elif args.task == "classification":
+            from src.classification.run_all import main as run_classification
+
+            run_classification()
         elif args.task != "regression":
             print(f"{args.task}: not implemented yet")
         elif args.command == "predict":

@@ -1,5 +1,29 @@
 # Hotel Booking Demand — End-to-End Machine Learning Project
 
+## Classification integration
+
+Classification is implemented under `src/classification/` and uses the repository's
+cleaned dataset at `notebooks/data/H2_clean.csv` through the shared path resolver.
+The classification workflow keeps its own preprocessing, grouped splits, fixed
+threshold configuration, evaluation reports, and inference helpers without
+replacing the regression or clustering modules.
+
+Run the complete classification workflow with:
+
+```powershell
+python main.py train --task classification
+```
+
+Run a saved classification prediction with a booking JSON:
+
+```powershell
+python main.py predict --task classification --input src/inference/examples/classification_booking.json
+```
+
+The classification code also remains directly runnable with
+`python -m src.classification.run_all`. Keep trained `.joblib` files in the local
+`artifacts/` directory and out of source control.
+
 CSE382 — Introduction to Machine Learning
 
 This repository contains the team's end-to-end machine learning project using the **City Hotel (H2)** Hotel Booking Demand dataset.
@@ -12,7 +36,7 @@ Final regression branch: `ridge-regression`. Integration source: `xgboost-rf-pha
 
 Historical Ridge implementation commit (not the uncommitted completion work): [`4e9581b27aaabd47b93fed257dd5759a6ac06a60`](https://github.com/Omar176Ramadan22/Hotel_Booking_ML-/commit/4e9581b27aaabd47b93fed257dd5759a6ac06a60). The following documentation commit records this revision without changing code or saved results.
 
-Submitted ZIP commit (expanded by `git archive`): `$Format:%H$`
+Submitted ZIP commit (expanded by `git archive`): `21e8350741198d1e73bf785820c5b9f99c2aa489`
 
 Create the submission from the reviewed commit with Git so only tracked source, documentation, and evaluation outputs are included:
 
