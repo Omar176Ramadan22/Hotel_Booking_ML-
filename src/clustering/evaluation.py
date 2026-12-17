@@ -1,155 +1,402 @@
-# evaluation.py
-# el functions el moshtaraka elly kol el clustering models (kmeans, gmm, agglomerative) bteste5demha
-# 3shan kolohom yet2aymo b nafs el tare2a w el comparison yeb2a fair
+"""El file da by2ayem el clusters w by3mel profiles lel hotel bookings."""
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
 
-MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
-               "July", "August", "September", "October", "November", "December"]
+from sklearn.metrics import (
+    silhouette_score,
+    davies_bouldin_score,
+    calinski_harabasz_score,
+)
 
 
-# 1) el scores bta3et clustering wa7ed
+SEED = 42
+
+# -------------------------------------------------
+# 1. Ben7seb metrics men cluster labels.
+# -------------------------------------------------
+
+# El function de bt7seb el 3 clustering metrics w cluster-size/noise information.
 def score_labels(X, labels):
+    """Ben7seb clustering metrics 3ala nafs el sample 3ashan el comparison yeb2a fair."""
+
     X = np.asarray(X)
     labels = np.asarray(labels)
 
-    number_of_clusters = len(np.unique(labels))
-    cluster_sizes = pd.Series(labels).value_counts(normalize=True)   # share of each cluster
+    if len(X) != len(labels):
+        raise ValueError("X and labels must have the same number of rows.")
 
-    scores = {
-        "found_clusters": number_of_clusters,
+    if not np.isfinite(X).all():
+        raise ValueError("X contains missing or infinite values.")
+
+    unique_labels = np.unique(labels)
+    noise_mask = labels == -1
+
+    X_used = X[~noise_mask]
+    labels_used = labels[~noise_mask]
+
+    cluster_sizes = pd.Series(labels_used).value_counts()
+    n_clusters = len(cluster_sizes)
+
+    result = {
+        "n_clusters": int(n_clusters),
         "silhouette": np.nan,
         "davies_bouldin": np.nan,
         "calinski_harabasz": np.nan,
-        "min_cluster_share": cluster_sizes.min(),
-        "biggest_cluster_share": cluster_sizes.max(),
+        "noise_share": float(noise_mask.mean()),
+        "min_cluster_share": 0.0,
+        "biggest_cluster_share": 0.0,
     }
 
-    # lw el model ady cluster wa7ed bs, el scores msh bt3raf tetghseb
-    # so we leave them NaN badal ma el search kollo y2a3, w pick_best hayshel el row da
-    if number_of_clusters < 2 or number_of_clusters >= len(labels):
-        return scores
+    if len(cluster_sizes) > 0:
+        shares = cluster_sizes / len(labels)
 
-    scores["silhouette"] = silhouette_score(X, labels)                  # higher is better
-    scores["davies_bouldin"] = davies_bouldin_score(X, labels)          # lower is better
-    scores["calinski_harabasz"] = calinski_harabasz_score(X, labels)    # higher is better
-    return scores
+        result["min_cluster_share"] = float(shares.min())
+        result["biggest_cluster_share"] = float(shares.max())
 
+    # El metrics de matet7sebsh law fe cluster wa7ed bas aw kol row fe cluster lwa7do.
+    if n_clusters < 2 or n_clusters >= len(labels_used):
+        return result
 
-# 2) n5tar a7san setting mn el validation results (never the test)
-def pick_best(search_table, min_cluster_share=0.01):
-    # shel el rows elly el scores bta3etha NaN (model ady cluster wa7ed)
-    results = search_table.dropna(subset=["silhouette", "davies_bouldin", "calinski_harabasz"]).copy()
+    result["silhouette"] = float(
+        silhouette_score(X_used, labels_used)
+    )
 
-    # shel el settings elly 3amla cluster soghayar awy (a2al mn 1% mn el bookings)
-    results = results[results["min_cluster_share"] >= min_cluster_share].copy()
+    result["davies_bouldin"] = float(
+        davies_bouldin_score(X_used, labels_used)
+    )
 
-    if len(results) == 0:
-        print("WARNING: no setting passed the filters")
-        return None
+    result["calinski_harabasz"] = float(
+        calinski_harabasz_score(X_used, labels_used)
+    )
 
-    # n3mel rank le kol metric, rank 1 = el a7san
-    results["silhouette_rank"] = results["silhouette"].rank(ascending=False)
-    results["davies_rank"] = results["davies_bouldin"].rank(ascending=True)
-    results["calinski_rank"] = results["calinski_harabasz"].rank(ascending=False)
-
-    # el average rank el as8ar yeksab, w lw t3adol el silhouette el a3la yeksab
-    results["average_rank"] = (results["silhouette_rank"] + results["davies_rank"]
-                               + results["calinski_rank"]) / 3
-    results = results.sort_values(["average_rank", "silhouette"], ascending=[True, False])
-    return results.iloc[0]
+    return result
 
 
-# 3) n2ool kol cluster feeh eh, bel values el asleya (msh el scaled)
-def build_cluster_profile(original_data, labels):
-    numeric_columns = ["LeadTime", "TotalNights", "TotalGuests", "ADR", "TotalOfSpecialRequests"]
-    binary_columns = ["IsRepeatedGuest", "HasKids", "HadPreviousCancellation"]
-    categorical_columns = ["MarketSegment", "CustomerType", "Meal", "ArrivalDateMonth", "BookingMonth"]
+# -------------------------------------------------
+# 2. Ben5tar a7san settings lel model men validation results.
+# -------------------------------------------------
+
+# El function de betfilter el configurations elly mesh monaseba w bet5tar a7san rank.
+def pick_best(
+    search_table,
+    min_share=0.01,
+    max_noise=0.10,
+    min_clusters=2,
+):
+    """Ben5tar a7san configuration b est5dam 3 metrics b nafs el ahammeya."""
+
+    # Benesib el configurations elly 3andaha el 3 metrics sah w mesh NaN.
+    valid = search_table.dropna(
+        subset=[
+            "silhouette",
+            "davies_bouldin",
+            "calinski_harabasz",
+            "min_cluster_share",
+            "noise_share",
+        ]
+    ).copy()
+
+    # Beneshil el configurations elly cluster size aw noise beta3hom mesh monaseb.
+    valid = valid[
+        (valid["n_clusters"] >= min_clusters)
+        & (valid["min_cluster_share"] >= min_share)
+        & (valid["noise_share"] <= max_noise)
+    ]
+
+    if valid.empty:
+        raise ValueError(
+            "No clustering configuration passed the evaluation filters."
+        )
+
+    # Benratteb el results 3ala kol metric.
+    # Rank 1 ma3naha a7san result fe el metric da.
+    valid["silhouette_rank"] = valid["silhouette"].rank(
+        ascending=False,
+        method="average"
+    )
+
+    valid["davies_bouldin_rank"] = valid["davies_bouldin"].rank(
+        ascending=True,
+        method="average"
+    )
+
+    valid["calinski_harabasz_rank"] = valid["calinski_harabasz"].rank(
+        ascending=False,
+        method="average"
+    )
+
+    # Bengama3 el ranks el talata b nafs el weight.
+    valid["combined_rank"] = (
+        valid["silhouette_rank"]
+        + valid["davies_bouldin_rank"]
+        + valid["calinski_harabasz_rank"]
+    )
+
+    # As8ar combined rank howa el a7san.
+    # Law fe ta3adol, benfadel el model elly clusters beta3to balanced, ba3den Silhouette a3la.
+    valid = valid.sort_values(
+        [
+            "combined_rank",
+            "min_cluster_share",
+            "silhouette",
+        ],
+        ascending=[True, False, False],
+    )
+
+    return valid.iloc[0]
+
+
+# El function de bt2aren algorithms 3ala nafs representation w validation data.
+def pick_best_model(model_candidates):
+    """Ben5tar a7san algorithm men rows el models 3ala nafs el representation.
+
+    Lazem kol row yeb2a feha validation metrics w esm el algorithm.
+    Mesh ben2aren models men representations mokhtalefa ma3 ba3d.
+    """
+    if "algorithm" not in model_candidates.columns:
+        raise ValueError("Model candidates must include an 'algorithm' column.")
+
+    if "representation" in model_candidates.columns:
+        representations = model_candidates["representation"].dropna().unique()
+        if len(representations) > 1:
+            raise ValueError(
+                "Compare algorithms within one representation at a time."
+            )
+
+    return pick_best(model_candidates)
+
+
+# El function de betgama3 natayeg kaza model/representation fe table wa7da.
+def collect_results(result_tables):
+    """Bengama3 search tables fe DataFrame wa7ed w benzawed esm el model w representation.
+
+    Kol item byeb2a tuple: algorithm name, representation name, w result table.
+    """
+    frames = []
+
+    for algorithm, representation, table in result_tables:
+        frame = table.copy()
+        frame["algorithm"] = algorithm
+        frame["representation"] = representation
+        frames.append(frame)
+
+    if not frames:
+        return pd.DataFrame()
+
+    return pd.concat(frames, ignore_index=True)
+
+
+
+# -------------------------------------------------
+# 3. Ben3mel profile le kol cluster b values el bookings el asleya msh scaled.
+# -------------------------------------------------
+
+# El function de betshra7 kol cluster b median, percentages w aktar categories.
+def build_cluster_profile(
+    original_data,
+    labels,
+    numeric_columns=None,
+    binary_columns=None,
+    categorical_columns=None,
+):
+    """Benelakhas kol cluster b values el booking el asleya abl scaling."""
+
+    if len(original_data) != len(labels):
+        raise ValueError(
+            "Original data and cluster labels must have equal lengths."
+        )
 
     data = original_data.copy()
     data["Cluster"] = np.asarray(labels)
 
-    profile_rows = []
-    for cluster_id, group in data.groupby("Cluster"):
-        row = {
-            "Cluster": cluster_id,
-            "Bookings": len(group),
-            "Share_Percent": round(len(group) / len(data) * 100, 2),
-        }
+    if numeric_columns is None:
+        numeric_columns = [
+            "LeadTime",
+            "TotalNights",
+            "TotalGuests",
+            "ADR",
+            "TotalOfSpecialRequests",
+        ]
 
-        # median 3shan el data feeha values kbeera awy (zay lead time) btbawaz el mean
-        for column in numeric_columns:
-            row[column + "_Median"] = group[column].median()
+    if binary_columns is None:
+        binary_columns = [
+            "IsRepeatedGuest",
+            "HasKids",
+            "HadPreviousCancellation",
+        ]
 
-        # el mean bta3 column 0/1 = nesbet el bookings elly 3andaha 1
-        for column in binary_columns:
-            row[column + "_Percent"] = round(group[column].mean() * 100, 2)
+    if categorical_columns is None:
+        categorical_columns = [
+            "MarketSegment",
+            "CustomerType",
+            "Meal",
+            "DistributionChannel",
+            "ReservedRoomType",
+            "ArrivalDateMonth",
+            "BookingMonth",
+        ]
 
-        # akter category motakarrera f el cluster w nesbetha ad eh
-        for column in categorical_columns:
-            counts = group[column].value_counts()
-            row["Top_" + column] = counts.index[0]
-            row["Top_" + column + "_Percent"] = round(counts.iloc[0] / counts.sum() * 100, 2)
+    numeric_columns = [
+        c for c in numeric_columns if c in data.columns
+    ]
 
-        profile_rows.append(row)
+    binary_columns = [
+        c for c in binary_columns if c in data.columns
+    ]
 
-    return pd.DataFrame(profile_rows)
+    categorical_columns = [
+        c for c in categorical_columns if c in data.columns
+    ]
+
+    grouped = data.groupby("Cluster")
+
+    # Ben7seb 3adad el bookings w nesbet kol cluster men kol el data.
+    profile = grouped.size().to_frame("Bookings")
+
+    profile["Share_Percent"] = (
+        profile["Bookings"] / len(data) * 100
+    ).round(2)
+
+    # Benest5dem median 3ashan ba3d el values zay LeadTime momken teb2a skewed.
+    for column in numeric_columns:
+        profile[f"{column}_Median"] = (
+            grouped[column].median().round(2)
+        )
+
+    # Ben7seb nesbet el bookings elly el binary flag beta3ha = 1.
+    for column in binary_columns:
+        profile[f"{column}_Percent"] = (
+            grouped[column].mean() * 100
+        ).round(2)
+
+    # Benetla3 aktar category motakarrera w nesbetaha gowwa el cluster.
+    for column in categorical_columns:
+
+        modes = grouped[column].agg(
+            lambda s: (
+                s.mode(dropna=True).iloc[0]
+                if not s.mode(dropna=True).empty
+                else "Unknown"
+            )
+        )
+
+        profile[f"Top_{column}"] = modes
+
+        top_shares = grouped[column].agg(
+            lambda s: (
+                s.value_counts(normalize=True).max() * 100
+                if s.notna().any()
+                else np.nan
+            )
+        )
+
+        profile[f"Top_{column}_Share_Percent"] = (
+            top_shares.round(2)
+        )
+
+    return profile.reset_index()
 
 
-# 4) n2aren el shahr elly el nas 7agazo feeh bel shahr elly geyo feeh
+# -------------------------------------------------
+# 4. Ben2aren shahr el booking el ta2reby m3 shahr el arrival.
+# -------------------------------------------------
+
+# El function de bt2aren booking month el ta2reby m3 arrival month.
 def monthly_comparison(data):
+    """Ben2aren shahr el booking el ta2reby m3 shahr el wesool el actual."""
+
+    required = ["BookingDate", "ArrivalDate"]
+
+    missing = [
+        column for column in required
+        if column not in data.columns
+    ]
+
+    if missing:
+        raise ValueError(
+            f"Missing date columns: {missing}"
+        )
+
     df = data.copy()
-    df["BookingMonth"] = df["BookingDate"].dt.month
-    df["ArrivalMonth"] = df["ArrivalDate"].dt.month
-    df["ArrivalYear"] = df["ArrivalDate"].dt.year
 
-    all_months = list(range(1, 13))
+    df["BookingMonthNumber"] = (
+        pd.to_datetime(df["BookingDate"]).dt.month
+    )
 
-    # 3add el bookings f kol shahr
-    booking_counts = df["BookingMonth"].value_counts().reindex(all_months, fill_value=0)
-    arrival_counts = df["ArrivalMonth"].value_counts().reindex(all_months, fill_value=0)
+    df["ArrivalMonthNumber"] = (
+        pd.to_datetime(df["ArrivalDate"]).dt.month
+    )
+
+    month_names = {
+        i: pd.Timestamp(2000, i, 1).month_name()
+        for i in range(1, 13)
+    }
+
+    booking_counts = (
+        df["BookingMonthNumber"]
+        .value_counts()
+        .reindex(range(1, 13), fill_value=0)
+    )
+
+    arrival_counts = (
+        df["ArrivalMonthNumber"]
+        .value_counts()
+        .reindex(range(1, 13), fill_value=0)
+    )
 
     summary = pd.DataFrame({
-        "Month": MONTH_NAMES,
+        "Month": [month_names[i] for i in range(1, 13)],
         "Bookings_Made": booking_counts.values,
         "Bookings_Arriving": arrival_counts.values,
     })
-    summary["Booking_Share_Percent"] = (summary["Bookings_Made"] / len(df) * 100).round(2)
-    summary["Arrival_Share_Percent"] = (summary["Bookings_Arriving"] / len(df) * 100).round(2)
 
-    # el data mn July 2015 l August 2017, so July w August show up 3 years w el ba2y 2 bs
-    # so we divide each month by how many years we saw it
-    years_seen = df.groupby("ArrivalMonth")["ArrivalYear"].nunique().reindex(all_months)
-    summary["Avg_Arrivals_Per_Year"] = (arrival_counts / years_seen).round(0).values
+    summary["Booking_Share_Percent"] = (
+        summary["Bookings_Made"] / len(df) * 100
+    ).round(2)
 
-    # booking months: only one full year (Sep 2015 - Aug 2016)
-    # leh? 99.3% of bookings have lead time under 365 days, so we see almost all their arrivals
-    full_year = df[(df["BookingDate"] >= "2015-09-01") & (df["BookingDate"] < "2016-09-01")]
-    full_year_counts = full_year["BookingMonth"].value_counts().reindex(all_months, fill_value=0)
-    summary["Bookings_Made_Sep15_Aug16"] = full_year_counts.values
+    summary["Arrival_Share_Percent"] = (
+        summary["Bookings_Arriving"] / len(df) * 100
+    ).round(2)
 
-    # median lead time: el nas bt7goz badry ad eh f kol month
-    summary["Median_LeadTime_BookingMonth"] = df.groupby("BookingMonth")["LeadTime"].median().reindex(all_months).values
-    summary["Median_LeadTime_ArrivalMonth"] = df.groupby("ArrivalMonth")["LeadTime"].median().reindex(all_months).values
+    # Law el number positive, yeb2a nesbet el arrivals aktar men nesbet el bookings fel shahr da.
+    summary["Arrival_Minus_Booking_PP"] = (
+        summary["Arrival_Share_Percent"]
+        - summary["Booking_Share_Percent"]
+    ).round(2)
 
-    # matrix: kol row = shahr el 7agz, kol column = shahr el wesool
-    # crosstab bey3ed, w normalize="index" by7awel kol row l percentages
-    matrix = pd.crosstab(df["BookingMonth"], df["ArrivalMonth"], normalize="index")
-    matrix = matrix.reindex(index=all_months, columns=all_months, fill_value=0) * 100
-    matrix.index = MONTH_NAMES
-    matrix.columns = MONTH_NAMES
-    matrix = matrix.round(2)
+    # Matrix: kol row shahr el booking, w kol column shahr el arrival; values percentages.
+    matrix = pd.crosstab(
+        df["BookingMonthNumber"],
+        df["ArrivalMonthNumber"],
+        normalize="index",
+    ).reindex(
+        index=range(1, 13),
+        columns=range(1, 13),
+        fill_value=0,
+    ) * 100
 
-    # el trend shahr b shahr (year + month) 3shan nshoof el patterns bet8ayar ezay
-    booking_trend = df.groupby(df["BookingDate"].dt.to_period("M")).size().rename("Bookings_Made")
-    arrival_trend = df.groupby(df["ArrivalDate"].dt.to_period("M")).size().rename("Bookings_Arriving")
-    yearly_trend = pd.concat([booking_trend, arrival_trend], axis=1)
+    matrix.index = [month_names[i] for i in matrix.index]
+    matrix.columns = [month_names[i] for i in matrix.columns]
 
-    # fill el months elly mafihash wala booking b 0 3shan el trend may2fezsh
-    every_month = pd.period_range(yearly_trend.index.min(), yearly_trend.index.max(), freq="M")
-    yearly_trend = yearly_trend.reindex(every_month).fillna(0).astype(int)
+    # Ben7afez bel year 3ashan ne2dar netabe3 el trend shahr b shahr 3abr el sneen.
+    booking_trend = (
+        df.groupby(df["BookingDate"].dt.to_period("M"))
+        .size()
+        .rename("Bookings_Made")
+    )
+
+    arrival_trend = (
+        df.groupby(df["ArrivalDate"].dt.to_period("M"))
+        .size()
+        .rename("Bookings_Arriving")
+    )
+
+    yearly_trend = pd.concat(
+        [booking_trend, arrival_trend],
+        axis=1,
+    ).fillna(0).astype(int)
+
     yearly_trend.index.name = "Year_Month"
 
     return {

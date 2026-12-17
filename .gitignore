@@ -42,4 +42,5 @@ artifacts/*
 !outputs/results/.gitkeep
 !artifacts/.gitkeep
 # Cleaned dataset written by the YAML cleaning step (large, regenerable)
-outputs/data/
+outputs/data/outputs/models/*.joblib
+outputs/reports/*.json
