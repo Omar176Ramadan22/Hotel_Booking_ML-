@@ -206,7 +206,7 @@ def build_pipeline(model, reference, scale_encoded=False, extra_steps=None):
 
 @lru_cache(maxsize=2)
 def _get_data(profile):
-    frame, path = load_data(CLEAN_DATA_PATH if profile == "random_forest" else None)
+    frame, path = load_data(None)
     engineered = engineer_features(frame)
     target = engineered[TARGET]
     predictors = engineered.drop(columns=[TARGET])
