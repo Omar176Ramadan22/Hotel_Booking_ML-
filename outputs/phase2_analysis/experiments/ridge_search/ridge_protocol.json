@@ -1,0 +1,24 @@
+{
+    "seed": 42,
+    "training_rows": 41867,
+    "selection_folds": 3,
+    "comparison_folds": 5,
+    "reference_oof_checks": [
+        {
+            "file": "xgboost_oof_predictions.csv",
+            "sha256": "0f1196591d51b26f5868d801bebcdf77834bb9047484be1cfaab2c316e20adfe",
+            "training_rows_and_folds_match": true
+        },
+        {
+            "file": "random_forest_oof_predictions.csv",
+            "sha256": "4fdd811fdce9a5adeb1533b6a756fd5463f2db575653f9e77d97e359e75b24ac",
+            "training_rows_and_folds_match": true
+        }
+    ],
+    "training_membership_sha256": "72eaeb91ce491d15408c2482099d54bce9865ad1aabc3e5a17747913bb31c327",
+    "fold_membership_sha256": "303096286d7acf9f870da1a0a6ebedd8f05d19ccfda8c5e02dd8f8c22f1aa090",
+    "preprocessing": "Existing original Ridge pipeline; numeric degree fixed at 2",
+    "scope": "Original training partition only; no holdout scoring or deployment selection",
+    "score_convention": "Sklearn test_* keys refer to CV validation, not a held-out partition",
+    "limitation": "Three/five-fold post-selection CV is not nested or independent validation"
+}

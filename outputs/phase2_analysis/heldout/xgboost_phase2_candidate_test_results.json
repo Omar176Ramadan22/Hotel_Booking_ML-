@@ -1,0 +1,115 @@
+{
+  "status": "completed",
+  "model_id": "xgboost_phase2_candidate",
+  "started_utc": "2026-12-15T13:15:21.664769+00:00",
+  "artifact": "artifacts\\phase2_candidates\\regression_xgboost_phase2_candidate.joblib",
+  "artifact_sha256": "5fa1ae00318b9f72c0ff4b205bed9fe8d1fd0a714548c3315d9c6bfc72d3f143",
+  "recipe": "outputs\\phase2_analysis\\experiments\\xgboost_search\\xgboost_search_summary.json",
+  "recipe_sha256": "7cb7bfc91934990f0ca0188b337fbe9fb610e1560c9642467854e1dc07edfa9a",
+  "comparison_sha256": "6927f4033c403972f2edd37eb9b2cc3fe8a243e412fc8a87d65df143fe34f71d",
+  "configuration": {
+    "dataset": {
+      "path": "data/H2.csv"
+    },
+    "cleaning": {
+      "drop_duplicates": true,
+      "adr_min": 0,
+      "adr_max": 1000,
+      "drop_zero_guests": true,
+      "drop_zero_nights": true
+    },
+    "regression": {
+      "frozen_models": [
+        "ridge",
+        "xgboost",
+        "random_forest"
+      ],
+      "paid_bookings_only": true,
+      "test_size": 0.2
+    },
+    "targets": {
+      "regression": "ADR",
+      "classification": "IsCanceled"
+    },
+    "outputs": {
+      "dir": "outputs"
+    },
+    "random_state": 42,
+    "cv": {
+      "n_splits": 5
+    },
+    "tuning": {
+      "n_iter": {
+        "xgboost": 40,
+        "random_forest": 15
+      },
+      "cv_folds": 3,
+      "ridge_grid": {
+        "model__alpha": [
+          1e-05,
+          0.0001,
+          0.001,
+          0.01,
+          0.1,
+          1.0,
+          10.0,
+          100.0
+        ],
+        "preprocess__encode__num__polynomial__degree": [
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "selected_params": {
+    "model__colsample_bytree": 0.6873761748867334,
+    "model__learning_rate": 0.06178509299200951,
+    "model__max_depth": 10,
+    "model__n_estimators": 430,
+    "model__subsample": 0.8835558684167137,
+    "model__random_state": 42,
+    "model__min_child_weight": 1,
+    "model__reg_alpha": 0.0,
+    "model__reg_lambda": 5.0
+  },
+  "recorded_cv": {
+    "fold_mean_metrics": {
+      "train_mae": -4.838841810651877,
+      "train_rmse": -7.813437323060846,
+      "train_r2": 0.9610752789838137,
+      "test_mae": -8.293892897556631,
+      "test_rmse": -14.153417343945724,
+      "test_r2": 0.872253119217493
+    },
+    "fold_std_validation_rmse": 0.3876488845783635,
+    "total_comparison_time_seconds": 48.247379899956286
+  },
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "python": "3.14.7"
+  },
+  "holdout_status": "previously inspected historical holdout; not a blind test",
+  "metric_policy": "raw predictions, no clipping or inference-range filtering",
+  "selection_policy": "candidate selected by training CV before this evaluation",
+  "training_full_fit": {
+    "MAE": 5.103117880095599,
+    "MSE": 68.17223824024482,
+    "RMSE": 8.256648123799684,
+    "R2": 0.9565393865005993
+  },
+  "heldout": {
+    "MAE": 8.210412049212776,
+    "MSE": 205.07298497884707,
+    "RMSE": 14.320369582481002,
+    "R2": 0.8667827991760935
+  },
+  "negative_heldout_predictions": 0,
+  "training_rows": 41867,
+  "heldout_rows": 10453,
+  "heldout_membership_sha256": "4322c37404cc77478fc52e16d04593e76dd163396e8c4273705a03afac28af99",
+  "completed_utc": "2026-12-15T13:15:26.757247+00:00"
+}

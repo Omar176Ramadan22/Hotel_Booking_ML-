@@ -1,0 +1,33 @@
+{
+    "model": "ridge",
+    "search_method": "RandomizedSearchCV",
+    "candidates": 15,
+    "search_cv_folds": 3,
+    "comparison_cv_folds": 5,
+    "optimization_metric": "RMSE",
+    "search_time_seconds": 30.6148467999883,
+    "seed": 42,
+    "training_rows": 41867,
+    "original_params": {
+        "model__alpha": 0.0001,
+        "preprocess__encode__num__polynomial__degree": 2,
+        "model__random_state": 42
+    },
+    "selected_search_params": {
+        "model__alpha": 4.997040685255814e-05
+    },
+    "selected_params": {
+        "model__alpha": 4.997040685255814e-05,
+        "preprocess__encode__num__polynomial__degree": 2,
+        "model__random_state": 42
+    },
+    "best_search_cv_rmse": 19.839096147885044,
+    "search_space": {
+        "model__alpha": {
+            "distribution": "loguniform",
+            "low": 1e-06,
+            "high": 100.0
+        }
+    },
+    "fixed_numeric_degree": 2
+}
