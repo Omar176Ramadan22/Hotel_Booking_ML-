@@ -48,7 +48,7 @@ CLUSTER_NAMES = {
         "kmeans": {
             0: "January Bookers - March Arrival Peak",
             1: "August Bookers - September Arrival Peak",
-            2: "Advance-Planned August Arrivals",
+            2: "February Bookers - August Arrival Peak (Long Lead)",
             3: "May Bookers - June Arrival Peak",
             4: "October Bookers - December Arrival Peak",
             5: "October Bookers - May Arrival Peak (Long Lead)",
@@ -69,7 +69,7 @@ CLUSTER_NAMES = {
         "agglomerative": {
             0: "August Bookers - October Arrival Peak",
             1: "May Bookers - June Arrival Peak",
-            2: "Advance-Planned August Arrivals",
+            2: "February Bookers - August Arrival Peak (Long Lead)",
             3: "January Bookers - March Arrival Peak",
             4: "October Bookers - May Arrival Peak (Long Lead)",
             5: "January Bookers - April Arrival Peak",

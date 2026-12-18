@@ -1,4 +1,13 @@
 algorithm,representation,selected_configuration,fit_time_s,n_clusters,silhouette,davies_bouldin,calinski_harabasz,noise_share,min_cluster_share,biggest_cluster_share,converged,prediction_method
-kmeans,selected_4,"{'n_clusters': 4, 'n_init': 10, 'init': 'k-means++'}",0.109,4,0.6065452938905798,0.6598067919164283,6991.267598176685,0.0,0.06711072012064849,0.6840517783084077,,
-gmm,selected_4,"{'n_clusters': 3, 'covariance_type': 'full', 'reg_covar': 1e-06}",0.166,3,0.5142705098878778,1.1841724601099013,3201.600656257674,0.0,0.05064722885509614,0.7902475807465125,True,
-agglomerative,selected_4,"{'n_clusters': 4, 'linkage': 'ward', 'seed': 42}",2.399,4,0.6062381498021236,0.6642644655650577,6982.05369373715,0.0,0.06748774663818022,0.6840517783084077,,nearest_cluster_centroid_approximation
+kmeans,selected_4,"{'n_clusters': 4, 'n_init': 10, 'init': 'k-means++'}",0.163,4,0.6065452938906062,0.6598067919164283,6991.267598176685,0.0,0.06711072012064849,0.6840517783084077,,
+gmm,selected_4,"{'n_clusters': 3, 'covariance_type': 'full', 'reg_covar': 1e-06}",0.122,3,0.5142705098879223,1.1841724601099013,3201.600656257674,0.0,0.05064722885509614,0.7902475807465125,True,
+agglomerative,selected_4,"{'n_clusters': 4, 'linkage': 'ward', 'seed': 42}",3.29,4,0.60623814980215,0.6642644655650577,6982.05369373715,0.0,0.06748774663818022,0.6840517783084077,,nearest_cluster_centroid_approximation
+kmeans,seasonal_timing,"{'n_clusters': 6, 'n_init': 30, 'init': 'k-means++'}",0.524,6,0.36555382936521574,1.030177365127951,3632.702265428434,0.0,0.08382556239788864,0.2527334422521051,,
+gmm,seasonal_timing,"{'n_clusters': 9, 'covariance_type': 'tied', 'reg_covar': 0.001}",0.776,9,0.31458562442942656,1.0465195694080498,3074.89980162686,0.0,0.031167525449289933,0.19957270328013071,True,
+agglomerative,seasonal_timing,"{'n_clusters': 6, 'linkage': 'ward', 'seed': 42}",2.322,6,0.33600925536396453,1.091316822213623,3296.7708803535875,0.0,0.07238909136609274,0.24318210380796781,,nearest_cluster_centroid_approximation
+kmeans,customer_profile,"{'n_clusters': 3, 'n_init': 10, 'init': 'k-means++'}",0.353,3,0.19087921631187071,1.7257489011090275,1735.8580728661925,0.0,0.21980645972100038,0.5219303757697624,,
+gmm,customer_profile,"{'n_clusters': 3, 'covariance_type': 'spherical', 'reg_covar': 0.001}",0.346,3,0.16135202176274466,1.9190801776809134,1549.826894367023,0.0,0.2596455950735202,0.44162372753550333,True,
+agglomerative,customer_profile,"{'n_clusters': 4, 'linkage': 'ward', 'seed': 42}",3.49,4,0.16590497793251616,1.7012781718342342,1591.3147256054185,0.0,0.1450295337438733,0.3341711700389594,,nearest_cluster_centroid_approximation
+kmeans,mixed_48,"{'n_clusters': 3, 'n_init': 10, 'init': 'k-means++'}",0.629,3,0.14538440716995227,2.0779871094362776,1241.8740097000803,0.0,0.20711323363076536,0.536760085459344,,
+gmm,mixed_48,"{'n_clusters': 3, 'covariance_type': 'spherical', 'reg_covar': 0.001}",0.38,3,0.13684919057646533,2.1718409795780813,1192.467412029922,0.0,0.23111725524695237,0.5021993213522684,True,
+agglomerative,mixed_48,"{'n_clusters': 3, 'linkage': 'ward', 'seed': 42}",4.359,3,0.13161595413212207,2.164290315270533,1219.0947359663066,0.0,0.2504712831469147,0.47279125298479324,,nearest_cluster_centroid_approximation
