@@ -18,5 +18,8 @@
   "PreviousBookingsNotCanceled": 0,
   "ReservedRoomType": "A",
   "DepositType": "No Deposit",
-  "CustomerType": "Transient"
+  "CustomerType": "Transient",
+  "TotalOfSpecialRequests": 0,
+  "Agent": 9,
+  "Company": null
 }
