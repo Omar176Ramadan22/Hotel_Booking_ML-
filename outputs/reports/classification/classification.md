@@ -98,3 +98,7 @@ After adding the robustness and limited-review-capacity analyses, all 28 noteboo
 We kept 0.3801 because it delivered the highest grouped-validation accuracy among the evaluated model and threshold combinations that met the 65% recall floor. It achieved 74.93% accuracy and 65.19% recall on validation. Raising the threshold to 0.4017 increased accuracy to 75.65% but reduced recall to 60.14%, below the agreed floor. Lowering it to 0.3567 increased recall to 70.06% but reduced accuracy to 73.03%. The recall floor was a validation selection rule. The holdout result of 64.51% recall was reported at the locked threshold without using it to select a new one.
 
 The [README demo](../README.md#classification-demo) runs prediction on a raw booking with the saved pipeline and threshold.
+
+
+The adopted fixed-threshold workflow uses threshold 0.50.
+The value 0.3801 belongs to a legacy threshold-optimization experiment.
