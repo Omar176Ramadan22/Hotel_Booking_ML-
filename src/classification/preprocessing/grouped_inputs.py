@@ -35,7 +35,7 @@ def split(X, y, groups, count):
     for train, held in folds:
         # train: training indices. held: held-out evaluation indices.
         # isdisjoint: mafish group common ben el train wel held-out.
-        # assert law False beyraise error. Da check 3ala group leakage.
+        # assert law False beyraise error. Da check 3ala group leakage
         assert set(groups[train]).isdisjoint(groups[held])
 
         # unique().size: 3adad el distinct classes.
